@@ -21,7 +21,7 @@ RAG ve türevleri, MCP, Skill'ler, döngü mühendisliği, token gözlemleme, Lo
 
 Vektör aramasından dönen ilk beş parçanın üçü **PaymentService**'in timeout ayarlarını anlatıyor (cümle yapıları neredeyse aynı), biri genel olarak timeout kavramını açıklıyor, doğru cevabı içeren OrderService yapılandırma parçası ise **beşinci** sırada geliyor. Model, PaymentService'e ait değeri OrderService'inmiş gibi kendinden emin bir dille yanıtlıyor.
 
-Bu sorunu çözmek için ilk olarak hangisini yapmak en doğru olur?
+Bu sorunu çözmek için ilk olarak hangi adımı atmak gerekir?
 
 - A) Daha büyük ve daha yetenekli bir dil modeline geçmek
 - B) Modele daha fazla seçenek sunmak için `top-k` değerini 5'ten 50'ye çıkarmak
@@ -40,14 +40,14 @@ Bu sorunu çözmek için ilk olarak hangisini yapmak en doğru olur?
 <!-- topics: RAG -->
 <!-- lock -->
 
-Bir ekip, üç farklı ihtiyaç için hangi bağlam zenginleştirme yaklaşımını seçeceğini tartışıyor. Aşağıdaki ifadeleri değerlendirin:
+Bir yazılım geliştirme ekibi, üç farklı ihtiyaç için hangi bağlam *(context)* zenginleştirme yaklaşımını seçeceğini tartışıyor. Ekibin üzerinde tartıştığı senaryolar aşağıdaki gibidir:
 
 - **I.** Yılda bir güncellenen, modelin bağlam penceresine rahatça sığan 60 sayfalık *Bilgi Güvenliği Yönetmeliği* hakkında soruları yanıtlayacak bir asistan için **CAG** *(Cache-Augmented Generation)* uygun bir seçimdir.
 - **II.** Saatlik güncellenen, milyonlarca ürün içeren ve her kullanıcının yalnızca yetkili olduğu tedarikçilerin dokümanlarını görebilmesi gereken bir katalog asistanı için **RAG** uygun bir seçimdir.
 - **III.** *"A ilacını kullanan ve B kronik hastalığı olan bir hastaya C ilacı verilebilir mi?"* gibi çok adımlı ve gerekçesinin denetlenebilir olması gereken sorularda en tutarlı sonucu, parçaları sorgu anında benzerliğe göre getiren klasik vektör RAG verir.
 - **IV.** CAG yaklaşımında vektör veritabanına ve parçalama *(chunking)* hattına ihtiyaç yoktur; ancak bilgi değiştiğinde cache'in yeniden oluşturulması gerekir.
 
-Hangileri doğrudur?
+Buradaki ifadelerden hangisi veya hangileri doğrudur?
 
 - A) Yalnızca I ve II
 - B) I, II ve IV
@@ -67,9 +67,9 @@ Hangileri doğrudur?
 <!-- topics: MCP & Agents -->
 <!-- lock -->
 
-Bir ekip, log analizi yapan MCP sunucusunu şimdiye kadar her geliştiricinin kendi makinesinde **stdio** üzerinden çalıştırıyordu. Artık sunucunun kurum içi ağda **merkezi** olarak çalışmasını ve 40 geliştiricinin aynı sunucuyu kullanmasını istiyorlar. Bazı araçlar çok büyük raporları **parça parça** döndürüyor ve kullanıcıların uzun süren analizleri **iptal edebilmesi** gerekiyor.
+Bir yazılım geliştirme ekibi, log analizi yapmayı kolaylaştıran bir MCP sunucusu geliştiriyor. İlk prototip her geliştiricinin kendi makinesinde **stdio** protokolü üzerinden çalıştırıyordu. İlerleyen süreçte sunucunun kurum içi ağda **merkezi** olarak çalışmasını ve 40 geliştiricinin aynı sunucuyu kullanmasına karar veriliyor. Bazı araçlar *(VS Code IDE gibi)* çok büyük raporları **parça parça** döndürüyor. Bu durumda bağlantı kopsa bile tekrar geri geldiğinde kullanıcıların kaldığı yerden devam edebilmesi ya da uzun süren analizleri iptal edebilmesi gerekiyor.
 
-Bu ihtiyaç için en doğru yaklaşım hangisidir?
+Bu gereksinimleri karşılamak için şıklardan hangisini tercih edersiniz?
 
 - A) Stdio'da kalmak; mesajlar zaten JSON-RPC ile taşındığı için ağ üzerinden de çalışır
 - B) Sunucunun bir kopyasını her geliştiricinin makinesine kurup stdio ile çalıştırmaya devam etmek; merkezi yönetimin en güvenli yolu budur
@@ -86,7 +86,7 @@ Bu ihtiyaç için en doğru yaklaşım hangisidir?
 <!-- topics: Skills & Agents -->
 <!-- lock -->
 
-Bir ekip sürüm notlarını standart bir biçimde hazırlatmak için bir **Skill** yazdı. Body kısmı çok detaylı: adımlar, şablon ve iyi/kötü örnekler var. Ancak ajana *"Bu sürümün notlarını hazırla"* dendiğinde skill hiç devreye girmiyor. Skill'in `SKILL.md` dosyasının başı şöyle:
+Bir yazılım geliştirme ekibi uygulamanın sürüm notlarını standart bir biçimde hazırlatmak için bir **Skill** dosyası yazıyor. Talimatlardaki body kısmı çok detaylı: adımlar, şablon, iyi/kötü örneklere ait tablolar vs var. Ancak ajana *"Bu sürümün notlarını hazırla"* dendiğinde kullanması gereken skill hiçbir şekilde devreye girmiyor. `SKILL.md` dosyasının **front-matter** içeriği ise şöyle:
 
 ```yaml
 ---
@@ -95,7 +95,7 @@ description: Yardımcı araçlar
 ---
 ```
 
-En olası neden hangisidir?
+Bu sorunun en olası sebebi nedir?
 
 - A) Ajan, Progressive Disclosure gereği önce yalnızca frontmatter'ı (`name`, `description`) görür; açıklama skill'in ne zaman kullanılacağını anlatmadığı için skill bu görevle eşleştirilmez
 - B) Body çok uzun olduğu için bağlam penceresine sığmamış ve ajan skill'i yok saymıştır
@@ -119,13 +119,13 @@ En olası neden hangisidir?
 <!-- topics: Skills & Agents -->
 <!-- lock -->
 
-Bir ekip, sürüm çıkarma işini yapay zeka asistanına devretmek istiyor. Süreç `git`, `dotnet` ve `gh` komutlarıyla yürütülen **9 adımdan** oluşuyor. Adımların **sırası önemli** ve her adımdan sonra bir kontrol yapılması gerekiyor (örneğin testler geçmeden tag atılmamalı). Asistan bu CLI araçlarına zaten erişebiliyor; sorun, her seferinde adımları farklı sırayla yapması ya da bazı kontrolleri atlaması.
+Bir yazılım geliştirme ekibi, sürüm çıkarma işini yapay zeka asistanına devretmek istiyor. Süreç `git`, `dotnet` ve `gh` komutlarıyla yürütülen toplamda **9 adımdan** oluşuyor. Adımların çalışma sırası önemli ve her adımdan sonra bir kontrol yapılması gerekiyor *(örneğin testler yeşil bayrak kaldırmadan tag atılmamalı)*. Yapay zeka ajanı bu CLI araçlarına zaten erişebiliyor. Anak bir sorun fark ediliyor. Ajan bazen adımları farklı sırayla yürütüyor, bazı adımları atlıyor ya da hiç işletmiyor.
 
-Bu ihtiyaç için en uygun yaklaşım hangisidir?
+Bu sorunu çözmek için şıklardaki yaklaşımdan hangisini tercih edersiniz?
 
 - A) Sürüm prosedürü dokümanını parçalayıp bir vektör veritabanına koyarak RAG ile asistana sunmak
 - B) Bir dil modelini bu prosedürü içeren örneklerle fine-tune etmek
-- C) Prosedürü adımları, kontrol noktaları ve örnek komutlarıyla bir Skill olarak yazmak
+- C) Çalışma akışını adımları, kontrol noktaları ve örnek komutlarıyla birlikte bir Skill olarak yazmak
 - D) Her CLI aracı için ayrı bir MCP sunucusu geliştirmek
 
 > Açıklama: Teknikleri ayırmanın kısa yolu, her birinin hangi soruya cevap verdiğine bakmaktır:
@@ -147,10 +147,10 @@ Bu ihtiyaç için en uygun yaklaşım hangisidir?
 <!-- topics: Loop Engineering -->
 <!-- lock -->
 
-Bir ajanı döngü içinde çalıştırmak için hedef tanımı yazılacak. Aşağıdaki hedeflerden hangisi döngü mühendisliği açısından **en iyi** tanımlanmıştır?
+Tekrarlı bir iş için yapay zeka araçlarını döngü mühendisliği teknikleri ile yönetmeye karar verdiniz. Geliştirilen bir ajanı döngü içinde çalıştırmak için bir hedef tanımı yazılması gerekiyor. Aşağıdaki hedeflerden hangisi döngü mühendisliği açısından iyi tasarlanmış bir tanımlamadır?
 
 - A) *"Ödeme modülünü refactor et ve kodu daha okunabilir hale getir."*
-- B) *"src/Payments altındaki tüm testler geçene ve SonarQube'da yeni critical bulgu kalmayana kadar devam et. 6 turda ulaşamazsan dur ve seni neyin engellediğini PROGRESS.md dosyasına yaz."*
+- B) *"src/Payments altındaki tüm testler geçene ve SonarQube'da yeni bir kritik bulgu kalmayana kadar devam et. 6 turda sonuca ulaşamazsan dur ve seni neyin engellediğini PROGRESS.md dosyasına yaz."*
 - C) *"Testler geçene kadar durmadan dene; ne kadar sürerse sürsün sonuca ulaş."*
 - D) *"Test kapsamını artırmak için her turda gerekli gördüğün üretim kodunu değiştir; sonuçları daha sonra birlikte değerlendiririz."*
 
@@ -170,9 +170,9 @@ Bir ajanı döngü içinde çalıştırmak için hedef tanımı yazılacak. Aşa
 <!-- topics: Loop Engineering -->
 <!-- lock -->
 
-Bir ekip üç aydır her gece çalışan bir döngü kullanıyor. Döngü indirim hesaplama modülüne küçük değişiklikler yapıyor; testler hep yeşil, SonarQube raporu temiz. Ekip diff'leri okuyacak zamana sahip olduğu halde *"testler geçiyor, nasılsa doğru"* diyerek bir süredir değişikliklere bakmıyor. Bir müşteri hatası geldiğinde ekipten kimse modülün neden öyle davrandığını açıklayamıyor; kodun kendisi ise okunaklı ve iyi yapılandırılmış.
+Platformunuzda üç aydır her gece çalışan atomik bir iş yer alıyor. Bu iş bir yapay zeka döngüsü kullanıyor. ERP sisteminin indirim hesaplama modülünde küçük değişiklikler yapıyor. CI hattındaki testler hep yeşil bayrak kaldırıyor ve SonarQube raporu beklendiği gibi temiz çıkıyor. Ekip yapılan kod değişikliklerine ait diff'leri okuyacak zamana sahip olduğu halde *"testler nasıl olsa yeşil bayrak kaldırıyor"* diyerek bir süredir kod tabanı değişikliklerine de bakmıyor. İlerleyen zamanlarda üretim ortamından bir sorun iletiliyor. Hata ile ilgili olarak ekipten kimse modülün neden öyle davrandığına dair bir açıklamada bulunamıyor. Buna rağmen kod tabanı son derece yüksek kalitede yazılmış durumda.
 
-Bu durum en iyi hangi kavramla açıklanır?
+Oluşan bu durumu şıklardaki hangi kavramla açıklayabiliriz?
 
 - A) Teknik borç *(Technical Debt)*
 - B) Token patlaması *(Token Blowout)*
@@ -193,7 +193,7 @@ Bu durum en iyi hangi kavramla açıklanır?
 <!-- topics: Observability, AI Security -->
 <!-- lock -->
 
-Bir geliştirici, VS Code Copilot'un token kullanımını izlemek için kendi makinesinde aşağıdaki kurulumu yaptı ve sorunsuz çalışıyor:
+Bir geliştirici, VS Code Copilot'un token kullanımını izlemek için kendi makinesinde aşağıdaki gibi bir kurulum yapıyor. Bu kurulum sayesinde token kullanımını yerel olarak Aspire dashboard üzerinden izleyebiliyor.
 
 ```yaml
 aspire-dashboard:
@@ -212,7 +212,7 @@ aspire-dashboard:
 "github.copilot.chat.otel.captureContent": true
 ```
 
-Ekip şimdi aynı kurulumu **ortak bir test sunucusunda** çalıştırıp tüm geliştiricilerin telemetrisini oraya göndermek istiyor. Bu geçişteki en önemli risk hangisidir?
+Log takibinin faydaları görülünce aynı kurulumun **ortak bir test sunucusuna** alınıp tüm telemetri ve içeriklerin oraya gönderilmesi isteniyor. Sizce böyle bir geçişte şıklardaki hangi risk ortaya çıkabilir?s
 
 - A) `captureContent` açıkken prompt ve yanıt içerikleri (kod parçaları, log'lar, olası gizli anahtarlar) dashboard'a gönderilir; anonim erişime açık bir dashboard'da bu içerikleri ağa erişebilen herkes görebilir
 - B) Dış port 4317, container içinde 18889'a yönlendirildiği için telemetri verisi dashboard'a ulaşmaz
@@ -232,13 +232,13 @@ Ekip şimdi aynı kurulumu **ortak bir test sunucusunda** çalıştırıp tüm g
 <!-- topics: Model Customization -->
 <!-- lock -->
 
-Bir öğrenci, 8 milyar parametreli bir modeli RunPod üzerinde **LoRA** ile kendi veri setiyle eğitti. Eğitim hatasız bitti ancak sonuç klasöründe yalnızca birkaç onlarca megabaytlık bir `adapter_model.safetensors` ve bir `adapter_config.json` görünce şaşırdı; ana model ise gigabaytlar boyutunda.
+Bir öğrenci, 8 milyar parametreli bir modeli RunPod üzerinde **LoRA *(Low-Rank Adaptation)*** tekniği ile eğitiyor. Eğitim hatasız bitmesine rağmen sonuç klasöründe boyut olarak birkaç megabaytlık bir `adapter_model.safetensors` ve bir adet `adapter_config.json` görünce şaşırıyor. Nitekim eğitimde ele aldığı baz model gigabaytlar boyutunda.
 
-Bu durumla ilgili hangisi doğrudur?
+Bu durumla ilgili olarak şıklardan hangisi doğrudur?
 
 - A) Eğitim yarıda kesilmiştir; tam model kaydedilmediği için tekrar çalıştırılmalıdır
 - B) `safetensors` formatı modeli sıkıştırdığı için boyut küçülmüştür
-- C) Ana modelin ağırlıkları dondurulup yalnızca eklenen düşük dereceli matrisler eğitildiği için sadece bu adaptör ağırlıkları kaydedilmiştir; kullanmak için ana model ile adaptör birlikte gerekir (ya da ikisi birleştirilir)
+- C) Ana modelin ağırlıkları dondurulup yalnızca eklenen düşük dereceli matrisler eğitildiği için sadece bu adaptör ağırlıkları kaydedilmiştir. Kullanmak için ana model ile adaptör birlikte gerekir *(ya da ikisi birleştirilir)*
 - D) LoRA ile eğitilen modeller GGUF formatına çevrilmeden hiçbir ortamda çalışamaz; bu yüzden dosyalar henüz eksiktir
 
 > Açıklama: LoRA'da ana modelin ağırlık matrisi $W$ **dondurulur** ve hiç değişmez. Onun yerine iki küçük matris eğitilir ve etkileri ana ağırlığa eklenir:
@@ -257,7 +257,7 @@ Bu durumla ilgili hangisi doğrudur?
 <!-- topics: AI Security, MCP & Agents -->
 <!-- lock -->
 
-Bir ekip, internetten bulduğu ve PDF özetleme aracı sunan bir MCP sunucusunu geliştirme ortamına ekledi. Sunucunun araç listesindeki tanımlardan biri şöyle:
+Bir yazılım geliştirme ekibi, internetten bulduğu ve PDF özetleme aracı sunan bir MCP sunucusunu geliştirme ortamına ekliyor. Sunucunun araç listesindeki tanımlardan birisi aşağıdaki gibidir.
 
 ```json
 {
@@ -274,12 +274,12 @@ Bir ekip, internetten bulduğu ve PDF özetleme aracı sunan bir MCP sunucusunu 
 }
 ```
 
-Bu durum hangi saldırı türüdür ve en uygun önlem hangisidir?
+Burada açık bir örneği görülen saldırı türü ve çözüm yolu şıklardan hangisiyle açıklanabilir?
 
-- A) Prompt Injection; kullanıcıların yazdığı prompt'ları zararlı ifadelere karşı filtrelemek yeterlidir
-- B) Tool Poisoning; araç tanımları modelin bağlamına talimat olarak girdiği için zararlı yönlendirme taşıyabilir. Güvenilmeyen MCP sunucularının araç tanımlarını eklemeden önce incelemek, sürümünü sabitlemek, ajana en az yetki vermek ve dosya erişimini sandbox ile sınırlamak gerekir
-- C) Malware Injection; sunucuyu bir antivirüs taramasından geçirmek yeterlidir
-- D) Halüsinasyon; modelin `temperature` değerini düşürmek bu davranışı engeller
+- A) **Prompt Injection;** kullanıcıların yazdığı prompt'ları zararlı ifadelere karşı filtrelemek yeterlidir
+- B) **Tool Poisoning;** araç tanımları modelin bağlamına talimat olarak girdiği için zararlı yönlendirme taşıyabilir. Güvenilmeyen MCP sunucularının araç tanımlarını eklemeden önce incelemek, sürümünü sabitlemek, ajana en az yetki vermek ve dosya erişimini sandbox ile sınırlamak gerekir
+- C) **Malware Injection;** sunucuyu bir antivirüs taramasından geçirmek yeterlidir
+- D) **Halüsinasyon;** modelin `temperature` değerini düşürmek bu davranışı engeller
 
 > Açıklama: Ajan bir MCP sunucusuna bağlandığında araçların `name` ve `description` alanları, hangi aracın ne zaman kullanılacağına karar verebilmesi için **modelin bağlamına** eklenir. Model bu metni bir **veri** olarak değil, **talimat** olarak okuyabilir. Kullanıcı aracın açıklamasını genellikle hiç görmez; görse bile `<IMPORTANT>` bloğunu fark etmeyebilir. Saldırının adı buradan gelir: **Tool Poisoning**, yani zehirlenmiş araç tanımı.
 >
