@@ -7,7 +7,7 @@ use crate::components::{
     header::AppHeader, home::Home, intro::Intro, results::Results, runner::Runner,
 };
 use crate::convert::Warning;
-use crate::domain::{Attempt, AttemptOptions, HistoryEntry, Quiz, summarize};
+use crate::domain::{Attempt, AttemptOptions, HistoryEntry, Quiz, ReviewUpdate, summarize};
 use crate::grading::{Grader, LocalGrader, Submission};
 use crate::i18n::I18n;
 use crate::source::catalog::{CATALOG_URL, fetch_catalog};
@@ -47,6 +47,8 @@ pub struct AppState {
     pub loading: RwSignal<bool>,
     pub load_error: RwSignal<Option<LoadError>>,
     pub grade_failed: RwSignal<bool>,
+    /// What the last finished attempt changed in the review deck.
+    pub review_update: RwSignal<Option<ReviewUpdate>>,
     /// Exams shipped with the app; `None` while the catalog is loading.
     pub catalog: RwSignal<Option<Vec<CatalogEntry>>>,
 }
@@ -68,6 +70,7 @@ impl AppState {
             loading: RwSignal::new(false),
             load_error: RwSignal::new(None),
             grade_failed: RwSignal::new(false),
+            review_update: RwSignal::new(None),
             catalog: RwSignal::new(None),
         }
     }
@@ -136,6 +139,7 @@ impl AppState {
             return;
         };
         self.grade_failed.set(false);
+        self.review_update.set(None);
         self.attempt
             .set(Some(Attempt::new(&session.quiz, session.fingerprint, opts)));
         self.screen.set(Screen::Run);
@@ -212,6 +216,10 @@ impl AppState {
                         &session.quiz.id,
                         HistoryEntry::from_summary(a, &s, a.finished_at_ms.unwrap_or(now)),
                     );
+                    let mut deck = storage::review_deck(&session.quiz.id);
+                    let update = deck.record(&session.quiz, a, now);
+                    storage::save_review_deck(&session.quiz.id, &deck);
+                    self.review_update.set(Some(update));
                 }
             });
         });

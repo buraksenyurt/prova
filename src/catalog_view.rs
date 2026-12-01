@@ -35,6 +35,8 @@ pub struct ExamCard {
     pub attempts: usize,
     pub best: Option<f64>,
     pub last_at: Option<f64>,
+    /// Missed questions whose review is due now.
+    pub due: usize,
     /// Course identifier used by tabs and `?course=` links.
     pub course_key: String,
     /// Position in the catalog, the default order.
@@ -61,6 +63,7 @@ pub fn course_key(entry: &CatalogEntry) -> String {
 pub fn build_cards(
     entries: &[CatalogEntry],
     history: impl Fn(&str) -> Vec<HistoryEntry>,
+    due: impl Fn(&str) -> usize,
     in_progress: Option<&InProgress>,
 ) -> Vec<ExamCard> {
     entries
@@ -91,6 +94,7 @@ pub fn build_cards(
                     .map(HistoryEntry::percent)
                     .reduce(f64::max),
                 last_at: h.first().map(|e| e.finished_at_ms),
+                due: due(&entry.id),
                 order,
             }
         })
@@ -268,16 +272,18 @@ pub fn weak_topics(histories: &[Vec<HistoryEntry>]) -> Vec<String> {
     out
 }
 
-/// "What should I solve next?": unfinished first, then new exams, then those
-/// below the pass mark (weakest first), then the rest. Within a group, exams
-/// covering more of the student's weak topics come first.
+/// "What should I solve next?": unfinished first, then exams with questions
+/// due for review, then new exams, then those below the pass mark (weakest
+/// first), then the rest. Within a group, exams covering more of the
+/// student's weak topics come first.
 fn recommended_rank(card: &ExamCard, weak: &[String]) -> (u8, i64, i64) {
     let (group, score) = match card.status {
         ExamStatus::InProgress { .. } => (0, 0.0),
-        ExamStatus::NotStarted => (1, 0.0),
-        ExamStatus::Practiced => (2, 0.0),
-        ExamStatus::Completed { last } if last < PASS_PERCENT => (2, last),
-        ExamStatus::Completed { last } => (3, last),
+        _ if card.due > 0 => (1, -(card.due as f64)),
+        ExamStatus::NotStarted => (2, 0.0),
+        ExamStatus::Practiced => (3, 0.0),
+        ExamStatus::Completed { last } if last < PASS_PERCENT => (3, last),
+        ExamStatus::Completed { last } => (4, last),
     };
     let overlap = card.entry.tags.iter().filter(|t| weak.contains(t)).count() as i64;
     (group, -overlap, score.round() as i64)
@@ -408,7 +414,7 @@ mod tests {
             answered: 4,
             total: 10,
         };
-        build_cards(&catalog(), history, Some(&wip))
+        build_cards(&catalog(), history, |_| 0, Some(&wip))
     }
 
     fn ids(v: &[ExamCard]) -> Vec<&str> {
@@ -510,6 +516,36 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(ids(&apply(&c, &by_t, &weak))[0], "oop-3");
+    }
+
+    #[test]
+    fn due_reviews_come_right_after_the_unfinished_exam() {
+        let history = |id: &str| match id {
+            "ai-1" => vec![run(3.0, 6, 10, false, &[])],
+            "oop-0" => vec![run(4.0, 11, 12, false, &[])],
+            "oop-3" => vec![run(2.0, 9, 10, false, &[])],
+            _ => vec![],
+        };
+        let due = |id: &str| match id {
+            "oop-0" => 2,
+            "oop-3" => 5,
+            _ => 0,
+        };
+        let wip = InProgress {
+            quiz_id: "ai-2".into(),
+            answered: 4,
+            total: 10,
+        };
+        let c = build_cards(&catalog(), history, due, Some(&wip));
+        assert_eq!(
+            c.iter().map(|c| c.due).collect::<Vec<_>>(),
+            vec![0, 0, 2, 5]
+        );
+        // unfinished, then most due first, then below pass
+        assert_eq!(
+            ids(&apply(&c, &ViewState::default(), &[])),
+            vec!["ai-2", "oop-3", "oop-0", "ai-1"]
+        );
     }
 
     #[test]

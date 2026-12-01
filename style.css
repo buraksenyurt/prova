@@ -917,6 +917,50 @@ main.container {
     padding-left: 1.2em;
 }
 
+/* ---------- review deck ---------- */
+.deck-card {
+    margin-top: 16px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    border-left: 4px solid var(--accent);
+}
+
+.deck-card h3 {
+    margin: 0 0 4px;
+}
+
+.deck-card p {
+    margin: 2px 0;
+}
+
+.deck-card .btn {
+    flex-shrink: 0;
+}
+
+@media (max-width: 560px) {
+    .deck-card {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+.alert.info {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+}
+
+.exam-due {
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 1px 8px;
+    white-space: nowrap;
+}
+
 /* ---------- progress ---------- */
 .progress-card {
     margin-top: 24px;

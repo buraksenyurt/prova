@@ -261,6 +261,13 @@ pub fn Results() -> impl IntoView {
                     })
             }}
 
+            {move || {
+                app.review_update
+                    .get()
+                    .and_then(|u| i18n.lang().review_update(u))
+                    .map(|text| view! { <p class="alert info deck-note">"↻ " {text}</p> })
+            }}
+
             <div class="actions">
                 <Show when=move || { missed_count() > 0 }>
                     <button class="btn primary" on:click=retry_missed.clone()>

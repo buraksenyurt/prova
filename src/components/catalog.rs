@@ -6,7 +6,7 @@ use leptos::prelude::*;
 use wasm_bindgen::JsCast;
 
 use super::home::resumable;
-use crate::app::{url_param, use_app};
+use crate::app::{now_ms, url_param, use_app};
 use crate::catalog_view::{
     ExamCard, ExamStatus, InProgress, PASS_PERCENT, SortKey, StatusFilter, ViewState, apply,
     build_cards, courses, has_levels, tags, weak_topics,
@@ -50,6 +50,7 @@ fn Browser(entries: Vec<CatalogEntry>) -> impl IntoView {
         .iter()
         .map(|e| (e.id.clone(), storage::history(&e.id)))
         .collect();
+    let now = now_ms();
     let cards = build_cards(
         &entries,
         |id| {
@@ -59,6 +60,7 @@ fn Browser(entries: Vec<CatalogEntry>) -> impl IntoView {
                 .map(|(_, h)| h.clone())
                 .unwrap_or_default()
         },
+        |id| storage::review_deck(id).due_count(now),
         in_progress.as_ref(),
     );
     let weak = weak_topics(&histories.into_iter().map(|(_, h)| h).collect::<Vec<_>>());
@@ -319,6 +321,7 @@ fn ExamCardView(card: ExamCard, show_course: bool) -> impl IntoView {
     let entry = card.entry.clone();
     let status = card.status;
     let attempts = card.attempts;
+    let due = card.due;
     let level = entry.level();
     let minutes = entry.minutes;
     let questions = entry.questions;
@@ -368,6 +371,15 @@ fn ExamCardView(card: ExamCard, show_course: bool) -> impl IntoView {
                 <span class=format!("exam-status {status_class}") class:low=low>
                     {move || i18n.lang().exam_status(status, attempts)}
                 </span>
+                {(due > 0)
+                    .then(|| {
+                        view! {
+                            <span class="exam-due" title=move || i18n.lang().due_badge(due)>
+                                "↻ "
+                                {due}
+                            </span>
+                        }
+                    })}
                 <span class="exam-go">
                     {move || {
                         if matches!(status, ExamStatus::InProgress { .. }) {

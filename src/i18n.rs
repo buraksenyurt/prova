@@ -8,6 +8,7 @@ use leptos::prelude::*;
 
 use crate::catalog_view::{ExamStatus, SortKey, StatusFilter};
 use crate::convert::{ConvertError, Warning};
+use crate::domain::ReviewUpdate;
 use crate::dto::SchemaError;
 use crate::source::LoadError;
 use crate::source::catalog::Level;
@@ -120,6 +121,82 @@ impl Lang {
         match self {
             Lang::Tr => format!("Yanlış ve boşları tekrar çöz ({n})"),
             Lang::En => format!("Retry wrong and empty ({n})"),
+        }
+    }
+
+    pub fn deck_status(self, total: usize, due: usize) -> String {
+        match self {
+            Lang::Tr if due == 0 => {
+                format!("Destede {total} soru var; şu an tekrar zamanı gelen yok.")
+            }
+            Lang::Tr => format!("Destede {total} soru var, {due} tanesinin tekrar zamanı geldi."),
+            Lang::En if due == 0 => format!(
+                "{} in the deck; none is due right now.",
+                self.question_count(total)
+            ),
+            Lang::En => format!(
+                "{} in the deck, {due} due for review.",
+                self.question_count(total)
+            ),
+        }
+    }
+
+    pub fn review_start(self, n: usize) -> String {
+        match self {
+            Lang::Tr => format!("Tekrar et ({n})"),
+            Lang::En => format!("Review ({n})"),
+        }
+    }
+
+    pub fn next_review(self, days: u32) -> String {
+        match self {
+            Lang::Tr if days == 1 => "Sonraki tekrar yarın.".into(),
+            Lang::Tr => format!("Sonraki tekrar {days} gün sonra."),
+            Lang::En if days == 1 => "Next review tomorrow.".into(),
+            Lang::En => format!("Next review in {days} days."),
+        }
+    }
+
+    pub fn due_badge(self, n: usize) -> String {
+        match self {
+            Lang::Tr => format!("{n} soru tekrar bekliyor"),
+            Lang::En if n == 1 => "1 question due for review".into(),
+            Lang::En => format!("{n} questions due for review"),
+        }
+    }
+
+    /// `None` when the attempt did not change the deck.
+    pub fn review_update(self, u: ReviewUpdate) -> Option<String> {
+        let parts: Vec<String> = [
+            (u.missed, Self::deck_missed as fn(Lang, usize) -> String),
+            (u.promoted, Self::deck_promoted),
+            (u.learned, Self::deck_learned),
+        ]
+        .into_iter()
+        .filter(|(n, _)| *n > 0)
+        .map(|(n, f)| f(self, n))
+        .collect();
+        (!parts.is_empty()).then(|| format!("{}.", parts.join(", ")))
+    }
+
+    fn deck_missed(self, n: usize) -> String {
+        match self {
+            Lang::Tr => format!("{n} soru tekrar destesine alındı"),
+            Lang::En => format!("{} added to the review deck", self.question_count(n)),
+        }
+    }
+
+    fn deck_promoted(self, n: usize) -> String {
+        match self {
+            Lang::Tr => format!("{n} soru bir sonraki tekrara ilerledi"),
+            Lang::En => format!("{} moved to a later review", self.question_count(n)),
+        }
+    }
+
+    fn deck_learned(self, n: usize) -> String {
+        match self {
+            Lang::Tr => format!("{n} soru öğrenildi ve desteden çıktı"),
+            Lang::En => format!("{} learned and left the deck", self.question_count(n)),
         }
     }
 
@@ -497,6 +574,8 @@ pub struct Texts {
     pub continue_label: &'static str,
     pub status_label: &'static str,
     pub own_file_hint: &'static str,
+    pub deck_title: &'static str,
+    pub deck_hint: &'static str,
 }
 
 const TR: Texts = Texts {
@@ -594,6 +673,8 @@ const TR: Texts = Texts {
     continue_label: "Devam et",
     status_label: "Durum",
     own_file_hint: "JSON ya da Markdown test dosyası, URL veya örnek test",
+    deck_title: "Tekrar destesi",
+    deck_hint: "Yanlış yaptığın sorular burada toplanır. Zamanı gelince doğru bildiğin soru 1, 3, 7 ve 14 gün sonra yeniden sorulur; son tekrarda da doğru bilirsen desteden çıkar. Sınav modunda boş bıraktıkların da desteye girer.",
 };
 
 const EN: Texts = Texts {
@@ -691,6 +772,8 @@ const EN: Texts = Texts {
     continue_label: "Continue",
     status_label: "Status",
     own_file_hint: "JSON or Markdown test file, URL or the sample test",
+    deck_title: "Review deck",
+    deck_hint: "Questions you got wrong collect here. Answer a due question correctly and it comes back after 1, 3, 7 and 14 days; get it right at the last review and it leaves the deck. Questions left empty in exam mode are added too.",
 };
 
 /// Selected language, shared through context.

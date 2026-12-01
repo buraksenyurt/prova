@@ -2,8 +2,8 @@ use leptos::prelude::*;
 
 use super::{download_text, md};
 use crate::app::{Screen, now_ms, use_app};
-use crate::domain::{AttemptOptions, Mode, topic_trends};
-use crate::i18n::use_i18n;
+use crate::domain::{AttemptOptions, Mode, Quiz, days_until, topic_trends};
+use crate::i18n::{I18n, use_i18n};
 use crate::markdown::RenderOptions;
 use crate::storage;
 
@@ -53,6 +53,7 @@ pub fn Intro() -> impl IntoView {
     let trends = topic_trends(&history, 5);
     let show_progress = trends.iter().any(|t| t.points.len() >= 2);
     let warnings = session.warnings.clone();
+    let deck = can_grade.then(|| review_deck_card(quiz, shuffle_c, i18n));
 
     let download = {
         let session = session.clone();
@@ -149,6 +150,8 @@ pub fn Intro() -> impl IntoView {
                         }
                     })}
             </div>
+
+            {deck}
 
             <h2>{move || i18n.t().mode_title}</h2>
             <div class="mode-grid" role="radiogroup">
@@ -288,4 +291,50 @@ pub fn Intro() -> impl IntoView {
         </section>
     }
     .into_any()
+}
+
+/// The quiz's review deck: how many missed questions wait and a button that
+/// practises the due ones. Nothing is shown while the deck is empty.
+fn review_deck_card(
+    quiz: &Quiz,
+    shuffle_c: RwSignal<bool>,
+    i18n: I18n,
+) -> Option<impl IntoView + use<>> {
+    let app = use_app();
+    let now = now_ms();
+    let mut deck = storage::review_deck(&quiz.id);
+    deck.retain_in(quiz);
+    if deck.is_empty() {
+        return None;
+    }
+    let total = deck.len();
+    let due = deck.due_questions(quiz, now);
+    let due_count = due.len();
+    let next = deck.next_due_ms(now).map(|at| days_until(now, at));
+
+    let review = move |_| {
+        app.start(AttemptOptions {
+            mode: Mode::Practice,
+            shuffle_questions: true,
+            shuffle_choices: shuffle_c.get_untracked(),
+            time_limit_minutes: None,
+            seed: now_ms() as u64,
+            now_ms: now_ms(),
+            subset: Some(due.clone()),
+        })
+    };
+
+    Some(view! {
+        <div class="card deck-card">
+            <div class="deck-text">
+                <h3>"↻ " {move || i18n.t().deck_title}</h3>
+                <p>{move || i18n.lang().deck_status(total, due_count)}</p>
+                {next.map(|d| view! { <p class="muted small">{move || i18n.lang().next_review(d)}</p> })}
+                <p class="muted small">{move || i18n.t().deck_hint}</p>
+            </div>
+            <button class="btn primary" on:click=review disabled=due_count == 0>
+                {move || i18n.lang().review_start(due_count)}
+            </button>
+        </div>
+    })
 }

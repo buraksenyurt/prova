@@ -5,14 +5,15 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use web_sys::Storage;
 
 use crate::catalog_view::ViewState;
-use crate::domain::Attempt;
 pub use crate::domain::HistoryEntry;
+use crate::domain::{Attempt, ReviewDeck};
 
 pub const LANG: &str = "prova:lang";
 pub const THEME: &str = "prova:theme";
 const LAST_QUIZ: &str = "prova:quiz";
 const ATTEMPT: &str = "prova:attempt";
 const HISTORY_PREFIX: &str = "prova:history:";
+const REVIEW_PREFIX: &str = "prova:review:";
 const VIEW: &str = "prova:catalog-view";
 const HISTORY_LIMIT: usize = 10;
 
@@ -82,6 +83,20 @@ pub fn push_history(quiz_id: &str, entry: HistoryEntry) {
     list.insert(0, entry);
     list.truncate(HISTORY_LIMIT);
     save(&format!("{HISTORY_PREFIX}{quiz_id}"), &list);
+}
+
+/// Missed questions waiting for review (empty when there are none).
+pub fn review_deck(quiz_id: &str) -> ReviewDeck {
+    load(&format!("{REVIEW_PREFIX}{quiz_id}")).unwrap_or_default()
+}
+
+pub fn save_review_deck(quiz_id: &str, deck: &ReviewDeck) {
+    let key = format!("{REVIEW_PREFIX}{quiz_id}");
+    if deck.is_empty() {
+        remove(&key);
+    } else {
+        save(&key, deck);
+    }
 }
 
 /// Home screen selection (course tab, filters, sort).
