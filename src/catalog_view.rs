@@ -327,6 +327,7 @@ mod tests {
             level: level.map(Into::into),
             minutes: None,
             tags: tags.iter().map(|t| (*t).into()).collect(),
+            theme: None,
         }
     }
 

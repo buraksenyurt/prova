@@ -63,6 +63,20 @@ fn Browser(entries: Vec<CatalogEntry>) -> impl IntoView {
     );
     let weak = weak_topics(&histories.into_iter().map(|(_, h)| h).collect::<Vec<_>>());
     let course_list = courses(&cards);
+    // Theme key per course key, for the tabs and the section accent.
+    let course_themes: Vec<(String, &'static str)> = course_list
+        .iter()
+        .filter_map(|(key, _, _)| {
+            let card = cards.iter().find(|c| &c.course_key == key)?;
+            Some((key.clone(), card.entry.theme()?.key()))
+        })
+        .collect();
+    let theme_of = move |key: &str| {
+        course_themes
+            .iter()
+            .find(|(k, _)| k == key)
+            .map(|(_, t)| *t)
+    };
     let tag_list = tags(&cards);
     let show_levels = has_levels(&cards);
 
@@ -100,8 +114,10 @@ fn Browser(entries: Vec<CatalogEntry>) -> impl IntoView {
 
     let total = all_cards.with_value(|c| c.len());
     let tabs = (course_list.len() > 1).then(|| {
+        let theme_of = theme_of.clone();
         let tab = move |key: Option<String>, label: String, count: usize| {
             let k = key.clone();
+            let domain = key.as_deref().and_then(&theme_of);
             let style = key
                 .as_deref()
                 .map(|k| format!("--hue: {}", hue(k)))
@@ -111,6 +127,7 @@ fn Browser(entries: Vec<CatalogEntry>) -> impl IntoView {
                     class="course-tab"
                     class:with-hue=key.is_some()
                     style=style
+                    data-domain=domain
                     role="tab"
                     aria-selected=move || state.with(|s| s.course == k).to_string()
                     on:click=move |_| state.update(|s| s.course = key.clone())
@@ -228,7 +245,11 @@ fn Browser(entries: Vec<CatalogEntry>) -> impl IntoView {
     };
 
     view! {
-        <section class="browser" aria-label=move || i18n.t().catalog_title>
+        <section
+            class="browser"
+            aria-label=move || i18n.t().catalog_title
+            data-domain=move || state.with(|s| s.course.as_deref().and_then(&theme_of))
+        >
             <h2 class="section-title">{move || i18n.t().catalog_title}</h2>
             {tabs}
             <div class="browser-tools">
@@ -302,6 +323,7 @@ fn ExamCardView(card: ExamCard, show_course: bool) -> impl IntoView {
     let minutes = entry.minutes;
     let questions = entry.questions;
     let style = format!("--hue: {}", hue(&card.course_key));
+    let domain = entry.theme().map(|t| t.key());
 
     let open = {
         let entry = entry.clone();
@@ -326,7 +348,7 @@ fn ExamCardView(card: ExamCard, show_course: bool) -> impl IntoView {
     };
 
     view! {
-        <button class="card exam-card" style=style disabled=move || app.loading.get() on:click=open>
+        <button class="card exam-card" style=style data-domain=domain disabled=move || app.loading.get() on:click=open>
             {(show_course)
                 .then(|| entry.course.clone().map(|c| view! { <span class="exam-course">{c}</span> }))}
             <strong class="exam-title">{entry.title.clone()}</strong>

@@ -116,6 +116,17 @@ Yeni bir sınav eklemek için:
 | `minutes` | Pozitif tam sayı | Kartta tahmini süre (`~20 dk`). |
 | `tags` | Metin listesi | Etiket filtresi ve kart üzerindeki etiketler. Etiketler ve konular İngilizce yazılır (`Code Quality`, `Design Patterns`, `AI Security` gibi). Soruların `<!-- topics: -->` etiketleriyle **aynı adları** kullanırsan "Önerilen" sıralama, öğrencinin zayıf olduğu konuları içeren sınavları öne alır. |
 
+Bir derse alan teması (renk paleti) atamak için kataloğun üst seviyesindeki `courses` bölümünü kullan. Anahtar, sınav kayıtlarındaki `course` adıyla birebir aynı yazılır:
+
+```json
+"courses": {
+  "Java": { "theme": "java" },
+  "OOP in Enterprise": { "theme": "csharp" }
+}
+```
+
+Geçerli temalar: `java`, `csharp`, `ai`, `rust`, `default`. Tema; o dersin sekmesini, sınav kartlarını ve dersin bir sınavı açıldığında giriş/soru/sonuç ekranlarının vurgu rengini belirler. Tema atanmamış dersler adlarından türetilen renkle görünmeye devam eder. Renkler `style.css` içindeki `[data-domain="<tema>"]` bloklarında (açık ve koyu mod için ayrı) tanımlıdır; yeni tema eklemek için orada bir blok ve `src/source/catalog.rs` içindeki `DomainTheme`'e bir değer eklenir.
+
 3. `cargo test` çalıştır. `shipped_exams_are_valid` testi her sınavın uyarısız dönüştüğünü, tüm cevapların olduğunu, kimliğin ve soru sayısının katalogla aynı olduğunu ve göreli görsellerin klasörde bulunduğunu doğrular. Aynı test CI'da her push'ta çalışır.
 
 `oop-in-enterprise/` altındaki dosyalar `oop-in-enterprise` reposunun `exams` klasörüyle birebir aynıdır; güncellemek için klasörü üzerine kopyalamak yeterli.

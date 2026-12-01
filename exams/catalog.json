@@ -1,4 +1,9 @@
 {
+  "courses": {
+    "Java": { "theme": "java" },
+    "OOP in Enterprise": { "theme": "csharp" },
+    "Yapay Zeka Destekli Yazılım Geliştirme": { "theme": "ai" }
+  },
   "exams": [
     {
       "id": "ai-dev-final-00",

@@ -397,7 +397,7 @@ main.container {
 }
 
 .course-tab.with-hue[aria-selected="true"] {
-    border-bottom-color: hsl(var(--hue) 60% 55%);
+    border-bottom-color: var(--stripe, hsl(var(--hue) 60% 55%));
 }
 
 .course-tab .count,
@@ -506,11 +506,11 @@ main.container {
     top: 0;
     bottom: 0;
     width: 5px;
-    background: hsl(var(--hue) 60% 55%);
+    background: var(--stripe, hsl(var(--hue) 60% 55%));
 }
 
 .exam-card:hover:not(:disabled) {
-    border-color: hsl(var(--hue) 60% 55%);
+    border-color: var(--stripe, hsl(var(--hue) 60% 55%));
     box-shadow: 0 6px 22px rgba(20, 22, 40, .10);
 }
 
@@ -522,11 +522,11 @@ main.container {
     /* No text-transform: Turkish casing would turn "in" into "İN". */
     font-size: .78rem;
     font-weight: 700;
-    color: hsl(var(--hue) 55% 45%);
+    color: var(--stripe-text, hsl(var(--hue) 55% 45%));
 }
 
 :root[data-theme="dark"] .exam-course {
-    color: hsl(var(--hue) 70% 70%);
+    color: var(--stripe-text, hsl(var(--hue) 70% 70%));
 }
 
 .exam-title {
@@ -596,12 +596,12 @@ main.container {
 .exam-go {
     margin-left: auto;
     font-weight: 700;
-    color: hsl(var(--hue) 55% 45%);
+    color: var(--stripe-text, hsl(var(--hue) 55% 45%));
     white-space: nowrap;
 }
 
 :root[data-theme="dark"] .exam-go {
-    color: hsl(var(--hue) 70% 70%);
+    color: var(--stripe-text, hsl(var(--hue) 70% 70%));
 }
 
 .empty-state {
@@ -1882,4 +1882,96 @@ mark.neg {
         animation: none !important;
         transition: none !important;
     }
+}
+
+/* ---------- domain themes ----------
+   Subject-area colors, assigned per course in exams/catalog.json
+   ("courses": { "<course>": { "theme": "<key>" } }). `data-domain` sits on an
+   exam card, a course tab, the catalog section (selected tab) or, on exam
+   screens, on <html>. Light accents keep >= 4.5:1 against white button text,
+   dark accents against the dark button text. */
+[data-domain="java"] {
+    /* Duke's coffee orange for the stripe, Java blue for the accent. */
+    --accent: #3f6f91;
+    --accent-strong: #2f5a78;
+    --accent-soft: #e7f0f6;
+    --stripe: #f89820;
+    --stripe-text: #3f6f91;
+}
+
+[data-domain="csharp"] {
+    --accent: #68217a;
+    --accent-strong: #511a5f;
+    --accent-soft: #f4e8f7;
+    --stripe: #9b4f96;
+    --stripe-text: #68217a;
+}
+
+[data-domain="ai"] {
+    --accent: #0f766e;
+    --accent-strong: #0b5e57;
+    --accent-soft: #e0f5f2;
+    --stripe: #14b8a6;
+    --stripe-text: #0f766e;
+}
+
+[data-domain="rust"] {
+    --accent: #b7410e;
+    --accent-strong: #93340b;
+    --accent-soft: #fbebe3;
+    --stripe: #ce422b;
+    --stripe-text: #b7410e;
+}
+
+[data-domain="default"] {
+    --accent: #5b5bd6;
+    --accent-strong: #4646c0;
+    --accent-soft: #ececfd;
+    --stripe: #5b5bd6;
+    --stripe-text: #5b5bd6;
+}
+
+:root[data-theme="dark"][data-domain="java"],
+:root[data-theme="dark"] [data-domain="java"] {
+    --accent: #f5a34a;
+    --accent-strong: #ffb866;
+    --accent-soft: #33260f;
+    --stripe: #f89820;
+    --stripe-text: #f5a34a;
+}
+
+:root[data-theme="dark"][data-domain="csharp"],
+:root[data-theme="dark"] [data-domain="csharp"] {
+    --accent: #c27bd0;
+    --accent-strong: #d699e2;
+    --accent-soft: #2e1b34;
+    --stripe: #b46ab0;
+    --stripe-text: #c27bd0;
+}
+
+:root[data-theme="dark"][data-domain="ai"],
+:root[data-theme="dark"] [data-domain="ai"] {
+    --accent: #2dd4bf;
+    --accent-strong: #5eead4;
+    --accent-soft: #10302c;
+    --stripe: #14b8a6;
+    --stripe-text: #2dd4bf;
+}
+
+:root[data-theme="dark"][data-domain="rust"],
+:root[data-theme="dark"] [data-domain="rust"] {
+    --accent: #f0875a;
+    --accent-strong: #f6a47f;
+    --accent-soft: #34201a;
+    --stripe: #e0603f;
+    --stripe-text: #f0875a;
+}
+
+:root[data-theme="dark"][data-domain="default"],
+:root[data-theme="dark"] [data-domain="default"] {
+    --accent: #8b8cf6;
+    --accent-strong: #a5a6ff;
+    --accent-soft: #272a4a;
+    --stripe: #8b8cf6;
+    --stripe-text: #8b8cf6;
 }

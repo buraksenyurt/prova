@@ -5,6 +5,8 @@
 //! so adding an exam is a new file plus a catalog entry, no code change. Later
 //! the catalog URL can point to a service instead.
 
+use std::collections::HashMap;
+
 use serde::Deserialize;
 
 use super::{LoadError, LoadedQuiz, LocalFuture, Origin, QuizSource, fetch_text, from_text};
@@ -36,6 +38,10 @@ pub struct CatalogEntry {
     /// recommendations can match weak topics with exams.
     #[serde(default)]
     pub tags: Vec<String>,
+    /// Domain theme key, taken from the catalog's `courses` section; see
+    /// [`CatalogEntry::theme`].
+    #[serde(skip)]
+    pub theme: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -63,13 +69,72 @@ impl Level {
     }
 }
 
+/// Color theme of a subject area (course). The colors live in `style.css`
+/// under `[data-domain="<key>"]`; the catalog only assigns the key.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DomainTheme {
+    Java,
+    CSharp,
+    Ai,
+    Rust,
+    Default,
+}
+
+impl DomainTheme {
+    pub const ALL: [DomainTheme; 5] = [
+        DomainTheme::Java,
+        DomainTheme::CSharp,
+        DomainTheme::Ai,
+        DomainTheme::Rust,
+        DomainTheme::Default,
+    ];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            DomainTheme::Java => "java",
+            DomainTheme::CSharp => "csharp",
+            DomainTheme::Ai => "ai",
+            DomainTheme::Rust => "rust",
+            DomainTheme::Default => "default",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<DomainTheme> {
+        DomainTheme::ALL
+            .into_iter()
+            .find(|t| t.key() == key.trim().to_ascii_lowercase())
+    }
+}
+
+/// Per-course settings, keyed by the course name as written in the entries.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct CourseConfig {
+    #[serde(default)]
+    pub theme: Option<String>,
+}
+
 #[derive(Deserialize)]
 struct CatalogFile {
+    #[serde(default)]
+    courses: HashMap<String, CourseConfig>,
     exams: Vec<CatalogEntry>,
 }
 
 pub fn parse_catalog(text: &str) -> Result<Vec<CatalogEntry>, SchemaError> {
-    Ok(serde_json::from_str::<CatalogFile>(text)?.exams)
+    Ok(parse_catalog_file(text)?.exams)
+}
+
+/// Parses the catalog and copies each course's theme onto its entries.
+fn parse_catalog_file(text: &str) -> Result<CatalogFile, SchemaError> {
+    let mut file = serde_json::from_str::<CatalogFile>(text)?;
+    for e in &mut file.exams {
+        e.theme = e
+            .course
+            .as_deref()
+            .and_then(|c| file.courses.get(c))
+            .and_then(|c| c.theme.clone());
+    }
+    Ok(file)
 }
 
 impl CatalogEntry {
@@ -77,6 +142,11 @@ impl CatalogEntry {
     /// a typo never hides the whole catalog.
     pub fn level(&self) -> Option<Level> {
         self.level.as_deref().and_then(Level::from_key)
+    }
+
+    /// Unknown theme keys are ignored here (and rejected by the catalog test).
+    pub fn theme(&self) -> Option<DomainTheme> {
+        self.theme.as_deref().and_then(DomainTheme::from_key)
     }
 
     /// URL of the exam file, resolved against the catalog URL.
@@ -129,10 +199,49 @@ mod tests {
             level: Some("Intermediate".into()),
             minutes: None,
             tags: vec![],
+            theme: None,
         };
         assert_eq!(e.level(), Some(Level::Intermediate));
         assert_eq!(e.url("exams/catalog.json"), "exams/a.md");
         assert_eq!(e.url("catalog.json"), "a.md");
+    }
+
+    #[test]
+    fn course_themes_reach_entries() {
+        let text = r#"{
+            "courses": { "Java": { "theme": "Java" }, "Misc": {} },
+            "exams": [
+                { "id": "a", "title": "A", "course": "Java", "file": "a.md" },
+                { "id": "b", "title": "B", "course": "Misc", "file": "b.md" },
+                { "id": "c", "title": "C", "file": "c.md" }
+            ]
+        }"#;
+        let list = parse_catalog(text).unwrap();
+        assert_eq!(list[0].theme(), Some(DomainTheme::Java));
+        assert_eq!(list[1].theme(), None);
+        assert_eq!(list[2].theme(), None);
+        // The section is optional.
+        let plain = parse_catalog(r#"{ "exams": [] }"#).unwrap();
+        assert!(plain.is_empty());
+    }
+
+    /// Every course in the `courses` section must exist and use a known theme.
+    #[test]
+    fn shipped_course_themes_are_valid() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/exams/catalog.json");
+        let file = parse_catalog_file(&std::fs::read_to_string(path).unwrap()).unwrap();
+        for (course, cfg) in &file.courses {
+            assert!(
+                file.exams.iter().any(|e| e.course.as_deref() == Some(course)),
+                "courses: {course:?} matches no exam's course"
+            );
+            if let Some(t) = &cfg.theme {
+                assert!(
+                    DomainTheme::from_key(t).is_some(),
+                    "{course}: unknown theme {t:?} (java/csharp/ai/rust/default)"
+                );
+            }
+        }
     }
 
     /// Every shipped exam must load without warnings, with answers, and with

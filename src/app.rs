@@ -251,6 +251,28 @@ pub fn App() -> impl IntoView {
         })
     });
 
+    // Exam screens take the color theme of the exam's course. The quiz id
+    // equals the catalog id, so this also works for a resumed attempt.
+    Effect::new(move |_| {
+        let theme = (state.screen.get() != Screen::Home)
+            .then(|| state.session.get())
+            .flatten()
+            .and_then(|session| {
+                state.catalog.with(|list| {
+                    list.as_ref()?
+                        .iter()
+                        .find(|e| e.id == session.quiz.id)?
+                        .theme()
+                })
+            });
+        if let Some(el) = document().document_element() {
+            let _ = match theme {
+                Some(t) => el.set_attribute("data-domain", t.key()),
+                None => el.remove_attribute("data-domain"),
+            };
+        }
+    });
+
     if let Some(url) = url_param("quiz") {
         state.load(UrlSource { url });
     }
