@@ -239,12 +239,14 @@ git push origin v0.1.0
 
 Kod tabanı (Rust, JavaScript, CSS ve HTML) SonarQube'da tek proje olarak analiz edilir.
 
-> SonarQube 26.8 · 2 Aralık 2026 · commit `f1bfdc8` (v0.10.0)
+> SonarQube 26.8 · 2 Aralık 2026 · commit `de2879f` (v0.10.0)
 
 | Quality Gate | Güvenilirlik | Güvenlik | Bakım | Clippy | Kapsam | Tekrar |
 |---|---|---|---|---|---|---|
-| ✅ Passed | A (0 bug) | A (0 zafiyet) | A (8 code smell) | 0 uyarı | %48,1 | %2,1 |
+| ✅ Passed | A (0 bug) | A (0 zafiyet) | A (7 code smell) | 0 uyarı | %82,3* | %2,1 |
 
 ![SonarQube proje özeti: Quality Gate Passed, güvenlik/güvenilirlik/bakım A](docs/sonarqube/sonarqube-overview.png)
+
+\* Tarayıcıya bağlı arayüz kodu `cargo test` ile çalıştırılamadığı için kapsam oranına katılmaz; ayrıntılar raporda.
 
 Kapsam dağılımı, açık bulgular ve analizi kendi makinenizde çalıştırma adımları: **[docs/CODE_QUALITY.md](docs/CODE_QUALITY.md)**

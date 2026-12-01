@@ -49,7 +49,16 @@ Rust + Leptos (CSR) ile yazılmış, WASM olarak tarayıcıda çalışan sınav 
    - `README.md` → "Kod kalitesi": tarih/commit satırı ve özet tablo.
    - Commit olarak, raporun ölçtüğü feature commit'inin kısa hash'ini yaz. Sürüm `Cargo.toml`'dan alınır.
    - Sayılar Türkçe biçimde yazılır: `%48,1`, `7.770`.
+   - `docs/CODE_QUALITY.md` → "Önceki analizlere göre" tablosunun en üstüne yeni bir satır ekle.
    - Önceki rapora göre belirgin bir değişiklik varsa (kapsam düşüşü, yeni yüksek önemde bulgu) kullanıcıya özetle.
 7. **Commit et.** Feature commit'inden **ayrı** bir commit at: `Refresh code quality report`. Push için kullanıcıdan onay al.
 
 `clippy.json`, `lcov.info`, `.scannerwork/` ve `.tools/` git'e eklenmez.
+
+### Kapsam ölçümü ve tarayıcıya bağlı kod
+
+`cargo test` tarayıcı olmadan çalışır. Bu yüzden yalnızca tarayıcıda çalışabilen dosyalar, `sonar-project.properties` içindeki `sonar.coverage.exclusions` ile kapsam oranının dışında tutulur. Bu dosyalar bulgu, karmaşıklık ve tekrar için analiz edilmeye devam eder.
+
+- Yeni bir dosya **yalnızca** tarayıcı API'lerine bağlıysa (Leptos bileşeni, `web_sys`, `localStorage`, `fetch`) listeye eklenebilir. Bunu `docs/CODE_QUALITY.md`'deki listeye de yaz.
+- Test edilebilir mantık bu dosyalara gömülmez. Mantık `domain/` ya da saf fonksiyonlara çıkarılır ve test edilir (örnek: `components/runner.rs` içindeki `key_action`).
+- Quality Gate'i geçirmek için eşik düşürülmez, kural kapatılmaz, test edilebilir kod listeye eklenmez.

@@ -4,9 +4,19 @@
 
 Kod tabanı yerel bir SonarQube sunucusunda **tek proje** (`prova`) olarak analiz edilir. Arayüz de Rust (Leptos → WASM) ile yazıldığından Rust, JavaScript, CSS ve HTML aynı taramada birlikte incelenir. Üçüncü parti kod (`assets/vendor/`), derleme çıktıları (`dist/`, `target/`) ve sınav içerikleri (`exams/`, `samples/`) analiz dışıdır.
 
+**Kapsam ölçümünün dışında kalan dosyalar.** Testler tarayıcı olmadan (`cargo test`) çalışır. Yalnızca tarayıcıda çalışabilen kod bu yüzden hiçbir testle çalıştırılamaz ve kapsam oranına katılmaz (`sonar.coverage.exclusions`):
+
+- `src/components/**`: Leptos bileşenleri
+- `src/app.rs`: uygulama durumu ve ekran akışı
+- `src/storage.rs`: `localStorage` erişimi
+- `src/source/browser.rs`: dosya, adres ve `fetch` ile yükleme
+- `src/main.rs`, `assets/enhance.js`
+
+Bu dosyalar bulgu, karmaşıklık ve tekrar açısından **analiz edilmeye devam eder**; yalnızca kapsam oranı, testlerin ulaşabildiği kod üzerinden hesaplanır. Bileşenlerdeki mantık mümkün olduğunca saf fonksiyonlara çıkarılıp test edilir (ör. `components/runner.rs` içindeki `key_action` ve `item_class`).
+
 ## Son analiz raporu
 
-> SonarQube 26.8 · 2 Aralık 2026 · commit `f1bfdc8` (v0.10.0)
+> SonarQube 26.8 · 2 Aralık 2026 · commit `de2879f` (v0.10.0)
 
 | Ölçüt | Sonuç |
 |---|---|
@@ -14,17 +24,17 @@ Kod tabanı yerel bir SonarQube sunucusunda **tek proje** (`prova`) olarak anali
 | Güvenilirlik (Reliability) | **A**, 0 bug |
 | Güvenlik (Security) | **A**, 0 zafiyet |
 | Güvenlik incelemesi (Hotspots) | **A**, 0 hotspot |
-| Bakım kolaylığı (Maintainability) | **A**, 8 code smell, 96 dk teknik borç (%0,0 borç oranı) |
+| Bakım kolaylığı (Maintainability) | **A**, 7 code smell, 90 dk teknik borç (%0,0 borç oranı) |
 | Clippy uyarısı | 0 |
-| Test kapsamı (coverage) | %48,1 (56 birim testi) |
+| Test kapsamı (coverage) | %82,3 (60 birim testi; tarayıcıya bağlı dosyalar hariç, bkz. yukarısı) |
 | Kod tekrarı (duplication) | %2,1 |
-| Kod satırı (ncloc) | 7.770 (33 dosya, 289 fonksiyon) |
+| Kod satırı (ncloc) | 7.894 (33 dosya, 315 fonksiyon) |
 
 ![SonarQube proje özeti: Quality Gate Passed, güvenlik/güvenilirlik/bakım A](sonarqube/sonarqube-overview.png)
 
-**Dil dağılımı:** Rust 6.032 · CSS 1.640 · JavaScript 81 · HTML 17 satır
+**Dil dağılımı:** Rust 6.156 · CSS 1.640 · JavaScript 81 · HTML 17 satır
 
-**Kapsam dağılımı.** Testler tarayıcı olmadan (`cargo test`) çalıştığı için kapsam, uygulamanın iş mantığında yoğunlaşır. Leptos bileşenleri, `app.rs` ve `localStorage` erişimi tarayıcı gerektirdiğinden bu testlerin dışında kalır ve genel oranı aşağı çeker:
+**Kapsam dağılımı:**
 
 | Katman | Kapsam |
 |---|---|
@@ -34,16 +44,26 @@ Kod tabanı yerel bir SonarQube sunucusunda **tek proje** (`prova`) olarak anali
 | `src/grading/` | %90,7 |
 | `src/domain/` | %88,8 |
 | `src/dto/` | %88,7 |
-| `src/source/` | %72,5 |
-| `src/components/`, `src/app.rs`, `src/storage.rs` (tarayıcı/UI) | %0 |
+| `src/source/` (`browser.rs` hariç) | %86,1 |
+| `src/i18n.rs` (çeviri tabloları) | %20,1 |
+| `src/bin/md2quiz.rs` (komut satırı aracı) | %0 |
 
 ![SonarQube kapsam ölçümleri, src dizini](sonarqube/sonarqube-coverage.png)
 
-**Açık bulgular (8, tamamı bakım kolaylığı):** 5 adet yüksek bilişsel karmaşıklık (`rust:S3776`: `components/runner.rs`, `convert.rs` içinde üç fonksiyon, `dto/v1.rs`), `enhance.js` içinde 2 küçük öneri (optional chaining, boş `catch`) ve `style.css` içinde 1 tekrarlanan seçici (`.md pre`).
+**Açık bulgular (7, tamamı bakım kolaylığı):** 4 adet yüksek bilişsel karmaşıklık (`rust:S3776`: `convert.rs` içinde üç fonksiyon, `dto/v1.rs`), `enhance.js` içinde 2 küçük öneri (optional chaining, boş `catch`) ve `style.css` içinde 1 tekrarlanan seçici (`.md pre`).
 
 ![SonarQube açık bulgular listesi](sonarqube/sonarqube-issues.png)
 
 > Ekran görüntüleri [`sonarqube/`](sonarqube/) klasöründedir ve yukarıdaki analize aittir.
+
+### Önceki analizlere göre
+
+| Tarih | Commit | Değişiklik | Quality Gate | Bulgu | Teknik borç | Kapsam |
+|---|---|---|---|---|---|---|
+| 2 Aralık 2026 | `de2879f` | `runner.rs` parçalara ayrıldı (bilişsel karmaşıklık 75 → bulgu kapandı); tarayıcıya bağlı dosyalar kapsam ölçümünden çıkarıldı | ✅ | 7 | 90 dk | %82,3 |
+| 2 Aralık 2026 | `f1bfdc8` | İlk analiz | ✅ | 8 | 96 dk | %48,1* |
+
+\* Tüm dosyalar üzerinden. Sonraki satırlarda tarayıcıya bağlı dosyalar hariç tutulduğu için iki oran farklı tabanlara dayanır ve doğrudan karşılaştırılmamalıdır.
 
 ## Analizi çalıştırmak
 
