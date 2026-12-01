@@ -95,8 +95,19 @@ Sonuçlar: `http://localhost:9000/dashboard?id=prova`. Üretilen `clippy.json`, 
 
 PowerShell betik çalıştırma politikası engellerse: `powershell -ExecutionPolicy Bypass -File scripts\sonar-scan.ps1`.
 
-**Rapordaki değerleri güncellemek.** Yeni bir analizden sonra bu dosyadaki tablolar, `docs/sonarqube/` altındaki ekran görüntüleri ve [README](../README.md#kod-kalitesi)'deki özet tablo yenilenir. Değerler web arayüzünden ya da API'den alınabilir:
+**Rapordaki değerleri güncellemek.** Yeni bir analizden sonra bu dosyadaki tablolar, `docs/sonarqube/` altındaki ekran görüntüleri ve [README](../README.md#kod-kalitesi)'deki özet tablo yenilenir.
+
+Ölçümler API'den alınabilir:
 
 ```bash
 curl -s -u "$SONAR_TOKEN:" "http://localhost:9000/api/measures/component?component=prova&metricKeys=alert_status,bugs,vulnerabilities,code_smells,coverage,duplicated_lines_density,ncloc"
 ```
+
+Ekran görüntüleri [`scripts/sonar-screenshots.js`](../scripts/sonar-screenshots.js) ile alınır. Betik, makinede kurulu Edge'i görünmez modda açar ve token'ı her isteğe header olarak ekler; bu yüzden oturum açmayı zorunlu tutan sunucularda da çalışır:
+
+```bash
+npm install --prefix .tools playwright-core@1   # bir kez (.tools/ git'e eklenmez)
+node scripts/sonar-screenshots.js               # SONAR_TOKEN ortam değişkeni gerekir
+```
+
+Edge yoksa `SONAR_BROWSER=chrome` verilebilir.
