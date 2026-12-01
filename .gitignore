@@ -2,3 +2,6 @@
 /target
 .vscode/
 .idea/
+clippy.json
+lcov.info
+.scannerwork/
