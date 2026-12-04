@@ -1,5 +1,10 @@
 # Alıştırma 00 *(SOLID İlkeleri ve Tasarım Kalıpları)*
 
+<!--
+Açıklamalar sonradan eklenmiştir. Açıklamalar şıklara harfle
+atıf yaptığı için her soruda "lock" yorumu ile şık sırası sabitlenmiştir.
+-->
+
 Bu testin amacı **SOLID *(Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion)*** ilkeleri ile kurumsal projelerde sık kullanılan bazı tasarım kalıplarını *(Template Method, Strategy, State, Chain of Responsibility, Decorator, Adapter, Command)* **Java** dili üzerinden, kod parçaları ve senaryolar yardımıyla değerlendirmektir. Testin sonunda cevap anahtarı yer almaktadır.
 
 *Not: Sorular Java 21 *(JDK 21)* sürümü üzerinden hazırlanmıştır.*
@@ -7,6 +12,7 @@ Bu testin amacı **SOLID *(Single Responsibility, Open/Closed, Liskov Substituti
 ---
 
 ## Soru 1
+<!-- lock -->
 
 Geliştirilmekte olan bir abonelik platformunda yazılım geliştirici olarak görev alıyorsunuz. Müşteri modülünde yeni abonelerin JSON *(JavaScript Object Notation)* formatında gelen istekler üzerinden sisteme kaydedildiği bir senaryo söz konusu. Bu işi üstlenen **SubscriberController** sınıfının ilk sürümü aşağıdaki kod parçasında olduğu gibi yazılıyor.
 
@@ -37,7 +43,14 @@ Bu sınıf JSON dönüşümü, verinin temizlenmesi *(trim)*, doğrulama *(valid
 - C) **SubscriberMapper**, **SubscriberNormalizer**, **SubscriberValidator** ve **SubscriberRepositoryService** gibi her biri tek bir işten sorumlu sınıflar oluşturmak ve controller'ın sadece akışı yönetmesini *(orchestration)* sağlamak.
 - D) Tüm **private** metotları **public** yaparak sınıfın birim testlerle daha kolay test edilmesini sağlamak.
 
+> Açıklama: **SRP**, bir sınıfın değişmek için yalnızca **tek bir nedeni** olmasını ister. Bu controller'ın dört değişme nedeni var: JSON kütüphanesi, temizleme kuralları, doğrulama kuralları ve veritabanı. Her sorumluluğu ayrı bir sınıfa taşıyıp controller'a yalnızca akışı yönetme *(orchestration)* görevini bırakmak, her değişikliğin tek bir sınıfa dokunmasını sağlar. Parçalar ayrı ayrı test edilebilir ve bağımlılık olarak verilebilir hale gelir.
+>
+> - **A** yanlış: Sorumluluklardan yalnızca biri taşınır, JSON dönüşümü ve kayıt hâlâ controller'dadır. `static` yardımcı metotlar da sahte *(mock)* nesnelerle değiştirilemediği için test edilebilirliği azaltır.
+> - **B** yanlış: Kalıtım sorumlulukları ayırmaz, sadece hiyerarşiye dağıtır. Her alt sınıf yine üst sınıfın tüm sorumluluklarını taşır ve sınıflar arası bağ güçlenir.
+> - **D** yanlış: Erişim belirleyicisini değiştirmek sorumluluk sayısını değiştirmez. Üstelik iç detayları dışarı açarak kapsüllemeyi *(encapsulation)* bozar.
+
 ## Soru 2
+<!-- lock -->
 
 Bir e-ticaret sisteminin müşteri kayıt modülünde **CustomerRegistrationService** sınıfı, kayıt öncesinde müşteri bilgilerini aşağıdaki metot ile kontrol etmektedir.
 
@@ -69,7 +82,14 @@ Bu metodu tasarım açısından değerlendirdiğinizde dikkat çeken en kritik s
 - C) Metot **private** tanımlandığı için **Customer** nesnesinin setter metotlarına erişemez.
 - D) Java'da **boolean** dönen metotlar içinde birden fazla **return** ifadesi kullanılamaz.
 
+> Açıklama: `isValidCustomer` adı bir **sorgu** *(query)* vaat ediyor: "Bu müşteri geçerli mi?" Ama metot `setName` ve `setEmail` ile nesneyi değiştiriyor, yani aynı zamanda bir **komut** *(command)*. **Command-Query Separation** ilkesine göre bir metot ya durum değiştirmeli ya da bilgi döndürmelidir. Doğrulama yalnızca kontrol etmek için çağrıldığında bile nesnenin değişmesi beklenmeyen bir yan etkidir *(side effect)*. Temizleme *(normalization)* ve doğrulama *(validation)* ayrı adımlar olmalıdır.
+>
+> - **B** yanlış: `Pattern.compile` çağrısının her seferinde yapılması bir **performans** konusudur *(desen bir `static final` alanda tutulabilir)*, derleme hatası değildir.
+> - **C** yanlış: Erişim belirleyicisi metodun **kendisinin** nereden çağrılabileceğini belirler. `private` bir metot, `public` setter'ları rahatlıkla çağırabilir.
+> - **D** yanlış: Java'da bir metotta istediğiniz kadar `return` ifadesi kullanılabilir. Erken dönüş *(guard clause)* yaygın ve okunabilir bir tekniktir.
+
 ## Soru 3
+<!-- lock -->
 
 Farklı LLM *(Large Language Model)* sağlayıcılarına abone olan kullanıcıların harcadığı AI kredi harcamalarını hesaplayan bir faturalandırma servisi geliştirdiğimizi düşünelim. Bu servisin içeriği aşağıdaki gibidir. **ClaudeSubscriber**, **GrokSubscriber** ve **LlamaSubscriber** sınıfları arasında hesaplama davranışını tanımlayan ortak bir üst tip *(abstraction)* bulunmaMAktadır.
 
@@ -110,7 +130,15 @@ Sizce hangi ifade/ifadeler doğrudur?
 - C) II ve IV
 - D) Hepsi
 
+> Açıklama: Tip kontrolüne dayalı `if/else if` zincirleri, polimorfizmin eksik olduğunu gösteren klasik bir koku *(code smell)* örneğidir.
+>
+> - **I** doğru: Her yeni abone türü mevcut, test edilmiş bir sınıfın değiştirilmesini gerektirir. OCP, davranışın değiştirmek yerine **genişleterek** eklenebilmesini ister.
+> - **II** doğru: Parametre `Object` olduğu için derleyici hiçbir türü reddetmez. Eksik dal ancak çalışma zamanında, o türden bir abone geldiğinde patlar.
+> - **III** doğru: Ortak bir soyut tip *(abstract class veya interface)* ile döngü sadece `subscriber.calculateAiCredit()` çağırır. Yeni abone türü yeni bir alt sınıf demektir ve `BillingService` hiç değişmez.
+> - **IV** yanlış: Tam tersi. `Object` derleyiciye **en az** bilgiyi veren türdür. `List<Subscriber>` kullanılsaydı yanlış tür listeye daha derleme zamanında eklenemezdi.
+
 ## Soru 4
+<!-- lock -->
 
 Bir raporlama modülünde farklı formatlarda *(PDF, Excel, CSV)* rapor üretilmektedir. Tüm formatlarda raporun verisi aynı şekilde yüklenip filtrelenmekte, yalnızca çıktının oluşturulma biçimi değişmektedir. Bu amaçla aşağıdaki soyut sınıf tasarlanmıştır.
 
@@ -152,7 +180,14 @@ public class CsvReportExporter extends ReportExporter {
 - C) **final**, metodun sonucunu ilk çağrıdan sonra önbelleğe *(cache)* alır. **Decorator** kalıbı kullanılmıştır.
 - D) **final**, alt sınıfların ortak akışı *(veriyi yükleme + filtreleme + çıktı üretme)* ezmesini *(override)* engeller. Değişen adım ise **protected abstract** metot ile alt sınıflara bırakılır. **Template Method** kalıbı kullanılmıştır.
 
+> Açıklama: Bu yapı **Template Method** kalıbıdır: Algoritmanın iskeleti *(yükle, filtrele, çıktı üret)* üst sınıfta bir kez tanımlanır, değişen adım *(render)* alt sınıflara bırakılır. Bir **metoda** uygulanan `final`, alt sınıfların o metodu ezmesini *(override)* engeller. Böylece hiçbir alt sınıf, örneğin filtreleme adımını atlayarak görünmemesi gereken satırları rapora ekleyemez. `protected abstract` ise "bu adımı sen doldurmalısın ama dışarıdan çağrılmamalı" demektir.
+>
+> - **A** yanlış: `final` metodun dönüş değeriyle ilgili değildir. Ayrıca burada tek örnek garantisi veren bir yapı *(Singleton)* yoktur.
+> - **B** yanlış: Kalıtımı engelleyen `final` **sınıfa** yazılan `final`'dır. Burada metot `final`'dır ve `CsvReportExporter` sınıfı `ReportExporter`'dan türeyebilmektedir. Nesne oluşturma da kalıbın konusu değildir *(Factory Method)*.
+> - **C** yanlış: Java'da `final` hiçbir şeyi önbelleğe almaz. Decorator ise aynı arayüzü uygulayan sarmalayıcılar içindir, kalıtımla iskelet kurmaz.
+
 ## Soru 5
+<!-- lock -->
 
 Bir bildirim servisinde **Object** türünden gelen mesaj nesnesinin tipine göre farklı işlem yapmak için aşağıdaki gibi bir söz dizimi *(syntax)* kullanılmaktadır.
 
@@ -179,7 +214,15 @@ Sizce hangi ifade/ifadeler doğrudur?
 - C) I ve II
 - D) Hepsi
 
+> Açıklama: Bu söz dizimi **pattern matching for instanceof** olarak bilinir. Java 14 ve 15'te önizleme *(preview)* olarak gelmiş, **Java 16** ile kalıcı hale gelmiştir.
+>
+> - **I** doğru: Tip kontrolü başarılı olursa değer, belirtilen türde yeni bir değişkene atanır. Ayrı bir cast satırına gerek kalmaz.
+> - **II** doğru: Pattern değişkeni yalnızca derleyicinin koşulun **kesin olarak doğru** olduğunu bildiği yerlerde kapsamdadır *(flow scoping)*. Örneğin `if` bloğunun dışında `email` kullanılamaz.
+> - **III** yanlış: Java 8'de bu söz dizimi yoktu; tip kontrolünden sonra ayrıca `(EmailMessage) message` dönüşümü yazmak gerekirdi.
+> - **IV** yanlış: `null instanceof X` ifadesi her zaman **false** döner, exception fırlatmaz. Bu yüzden metot "Bilinmeyen mesaj" döner.
+
 ## Soru 6
+<!-- lock -->
 
 Token maliyeti hesaplayan bir hiyerarşide üst sınıf *(base class)* şu sözleşmeyi *(contract)* vaat etmektedir; *"Her zaman geçerli ve sıfırdan büyük veya eşit bir değer döner, asla exception fırlatmaz. Pozitif token tüketimi son geçerli birim fiyat üzerinden ücretlendirilir. Bağlantı kesildiğinde kullanılabilecek geçerli bir fiyat yerel olarak saklanır."* Bu taban sınıftan türeyen sınıflardan birisi de aşağıdaki gibidir.
 
@@ -205,7 +248,14 @@ public class OfflineTokenCalculator extends TokenCalculator {
 - C) **Open/Closed Principle *(OCP)*** ihlal edilmiştir. Çözüm olarak temel sınıfa **if (calculator instanceof OfflineTokenCalculator)** kontrolü eklenmelidir.
 - D) **Liskov Substitution Principle *(LSP)*** ihlal edilmiştir. Çözüm olarak exception fırlatmak yerine bağlantı yokken sessizce **0** döndürülmelidir.
 
+> Açıklama: **LSP**, bir alt tipin üst tipin beklendiği her yerde, istemciyi şaşırtmadan kullanılabilmesini ister. Üst sınıf "asla exception fırlatmaz" diye söz vermişken alt sınıfın exception fırlatması sözleşmeyi zayıflatır; `TokenCalculator` ile çalışan istemci bu durumu bilemez. Doğru çözüm sözleşmeyi bağlantı yokken de korumaktır: Sözleşme zaten "son geçerli fiyatın yerel olarak saklandığını" söylüyor. Bağlantı yönetimi ise maliyet hesaplamadan ayrı bir sorumluluktur ve ayrı bir rol arayüzüne aittir.
+>
+> - **B** yanlış: Sorun arayüzün şişkin olması değil, alt sınıfın sözleşmeyi bozmasıdır. Tek bir metodu iki arayüze bölmek anlamsızdır.
+> - **C** yanlış: Üst sınıfın alt sınıflarını tanıyıp `instanceof` ile kontrol etmesi hem OCP'yi hem de LSP'yi daha da kötüleştirir.
+> - **D** yanlış: Exception kalkar ama sözleşme yine bozulur: Pozitif token tüketimi ücretlendirilmelidir. Sessizce `0` dönmek hatayı gizler ve ücretsiz kullanıma yol açar.
+
 ## Soru 7
+<!-- lock -->
 
 Aşağıdaki arayüzün sözleşmesi yorum satırlarında belirtilmiştir.
 
@@ -260,7 +310,14 @@ public double calculateCost(long tokens) {
 }
 ```
 
+> Açıklama: Bir alt tip sözleşmenin **ön koşullarını güçlendiremez** *(daha az girdi kabul edemez)* ve **son koşullarını zayıflatamaz** *(daha az garanti veremez)*. Seçeneklerden yalnızca **D** tüm maddeleri karşılar: `tokens <= 0` için 0 döner, pozitif girdilerde sonuç deterministik ve negatif değildir, exception fırlatmaz. Komisyon eklemek fiyatı değiştirir ama sözleşme fiyatın kendisi hakkında bir şey söylemez.
+>
+> - **A** yanlış: Negatif bir girdi için negatif sonuç üretir *(örneğin -100 için -0.2)*. Sözleşme `tokens <= 0` için 0 dönmesini istiyor.
+> - **B** yanlış: Bir milyonun üzerindeki girdilerde exception fırlatır. Bu hem "her long değerini kabul eder" hem de "exception fırlatmaz" maddelerini ihlal eder.
+> - **C** yanlış: `Math.random()` yüzünden aynı girdi her çağrıda farklı sonuç verir; sonuç deterministik değildir.
+
 ## Soru 8
+<!-- lock -->
 
 Bellek üzerinde *(in-memory)* çalışan bir veri erişim katmanında tüm entity türleri için aşağıdaki generic arayüz tanımlanmıştır. **Customer** sınıfının **title** alanı vardır ancak **Invoice** sınıfının böyle bir alanı yoktur.
 
@@ -290,7 +347,14 @@ Bu tasarımdaki problemi **Interface Segregation Principle *(ISP)*** doğrultusu
 - C) **null** döndürmek yerine **UnsupportedOperationException** fırlatmak.
 - D) **findByTitle** metodunu arayüz içinde `default` metot olarak tanımlayıp varsayılan olarak **null** döndürmesini sağlamak.
 
+> Açıklama: **ISP**, istemcilerin kullanmadıkları metotlara bağımlı olmaya zorlanmamasını ister. `findByTitle` her entity için anlamlı değildir; bu yüzden ortak arayüzde durmamalıdır. Onu ayrı, küçük bir **rol arayüzüne** taşıyınca her servis yalnızca gerçekten sunabildiği yetenekleri uygular. İstemci de başlığa göre arama yapabilen bir servise ihtiyaç duyduğunda `TitleSearchable` türünü ister; derleyici `InvoicePersistenceService`'in verilmesini engeller.
+>
+> - **A** yanlış: Arayüze uymak için domain modelini bozar. Anlamsız bir alan, modeli okuyan herkesi yanıltır.
+> - **C** yanlış: Belirti değişir ama hastalık aynı kalır. Arayüz hâlâ yerine getirilemeyen bir söz verir ve hata derleme zamanından çalışma zamanına kayar *(üstelik bu bir LSP sorunudur)*.
+> - **D** yanlış: `default` metot sorunu arayüzün kendisine taşır. Metot hâlâ her serviste görünür ve `null` döndürmek istemcide `NullPointerException` riskini sürdürür.
+
 ## Soru 9
+<!-- lock -->
 
 Kodları aşağıda verilen DataInspectorService sınıfı veriyi **JSON** formatına çevirip bir dosyaya yazmak üzere kodlanmış writeData isimli bir fonksiyonellik sağlamaktadır.
 
@@ -367,7 +431,14 @@ public class DataInspectorService extends JsonFormatter {
 }
 ```
 
+> Açıklama: **DIP**'e göre üst seviye modüller alt seviye detaylara değil, **soyutlamalara** bağımlı olmalıdır. Seçenek **A**'da servis hem biçimi *(`Formatter` arayüzü)* hem de hedefi *(`java.io.Writer`)* soyutlama olarak alır ve bunları kendisi oluşturmaz, dışarıdan alır *(constructor injection)*. Yeni bir format yeni bir `Formatter` sınıfı demektir. Dosya, konsol ya da bellek ise uygun `Writer` *(`FileWriter`, `PrintWriter(System.out)`, `StringWriter`)* verilerek desteklenir. Servis hiç değişmez ve testte bir `StringWriter` ile kolayca doğrulanabilir.
+>
+> - **B** yanlış: Sadece yerel değişkeni alana taşır. Servis hâlâ somut `JsonFormatter` sınıfına ve dosya sistemine bağımlıdır.
+> - **C** yanlış: Her yeni format bu `switch` bloğunun değişmesini gerektirir *(OCP ihlali)*. Servis tüm somut formatlayıcıları tanır ve çıktı hâlâ yalnızca dosyaya yazılabilir.
+> - **D** yanlış: Kalıtım bağımlılığı ortadan kaldırmaz, aksine en sıkı bağımlılık türüdür. Servis "bir JSON formatlayıcıdır" demek anlamsızdır ve başka bir format kullanılamaz.
+
 ## Soru 10
+<!-- lock -->
 
 Bir uygulamada kullanıcılara gösterilecek karşılama mesajları aşağıdaki arayüz ile üretilmektedir. Arayüzde `@FunctionalInterface` notasyonu *(annotation)* **bulunmamaktadır**. **User** ise `record User(int id, String name)` şeklinde tanımlanmış bir **record** türüdür.
 
@@ -395,7 +466,14 @@ Sizce bu kodun çıktısı ne olur?
 - C) `Merhaba User[id=7, name=Ada]`
 - D) Kod derlenmez, çünkü lambda ifadeleri yalnızca **java.util.function** paketindeki arayüzlere atanabilir.
 
+> Açıklama: Tek bir soyut metodu olan her arayüz bir **functional interface**'tir ve lambda ifadesi atanabilir. `@FunctionalInterface` notasyonu bu özelliği **kazandırmaz**; yalnızca derleyiciye bir kontrol yaptırır: Arayüze ikinci bir soyut metot eklenirse derleme hatası alınır. Bu yüzden notasyon kullanmak iyi bir alışkanlıktır ama zorunlu değildir. Lambda `u.name()` ile record'un `name` bileşenini okur, `StringWriter` metni biriktirir ve `strip()` baştaki ve sondaki boşlukları temizler.
+>
+> - **A** yanlış: Notasyon olmadan da lambda atanabilir. Notasyon sadece niyeti belgeleyen ve derleyiciye kontrol ettiren bir işarettir.
+> - **C** yanlış: Bu çıktı `"Merhaba " + u` yazılsaydı record'un otomatik `toString()` metodu ile oluşurdu. Kod `u.name()` çağırmaktadır.
+> - **D** yanlış: Lambda ifadeleri **herhangi bir** functional interface'e atanabilir. `java.util.function` paketi sadece hazır, genel amaçlı arayüzler sunar.
+
 ## Soru 11
+<!-- lock -->
 
 Bir CSV formatlayıcısı yazdığımızı düşünelim. Alanları bir separator ile birleştirmek için ilk etapta aşağıdaki gibi bir kod yazdığımızı varsayalım.
 
@@ -413,7 +491,14 @@ Sizce bu kodun çıktısı ne olur? *(İpucu: ',' karakterinin Unicode/ASCII de�
 - C) Kod derlenmez, **int** ile **char** toplanamaz.
 - D) `86hello`
 
+> Açıklama: Java'da `+` operatörü soldan sağa değerlendirilir ve davranışı işlenenlerin türüne göre belirlenir. İlk işlem `id + separator`: İkisi de sayısal türdür *(char, 16 bitlik işaretsiz bir tamsayıdır)*, bu yüzden aritmetik toplama yapılır ve `char` değeri `int`'e genişletilir: `42 + 44 = 86`. Ancak ikinci işlemde bir `String` devreye girer ve metin birleştirme başlar: `86 + "hello"` → `86hello`. Doğru sonuç için birleştirme bir `String` ile başlatılabilir *(`id + "" + separator`)*, `String.valueOf` ya da `String.join(",", ...)` kullanılabilir.
+>
+> - **A** yanlış: Ancak ifadede `String` daha önce yer alsaydı karakter metin olarak eklenirdi.
+> - **B** yanlış: Ayraç kaybolmaz, sayısal değeri toplama katılır.
+> - **C** yanlış: `int` ve `char` toplanabilir; `char` otomatik olarak `int`'e genişletilir *(widening primitive conversion)*.
+
 ## Soru 12
+<!-- lock -->
 
 Bir e-ticaret sitesinde kargo ücreti teslimat tipine *(STANDARD, EXPRESS, PICKUP_POINT, SAME_DAY)* göre hesaplanmaktadır. İlk sürümde tüm kurallar tek bir metot içinde **switch** ve iç içe **if** blokları ile yazılmış, statik kod analizi aracı yüksek **Cognitive Complexity** uyarısı vermiştir. Ekip, her teslimat tipinin fiyatlandırma kuralını ayrı bir sınıfa taşıyarak aşağıdaki tasarıma karar vermiştir.
 
@@ -468,7 +553,14 @@ public interface ShippingStrategy {
 }
 ```
 
+> Açıklama: Strategy kalıbının amacı, `switch` ile seçilen her algoritmayı ayrı bir sınıfa taşımaktır. Hangi stratejinin kullanılacağına `ShippingCostCalculator` karar verir *(`EnumMap` üzerinden)*. Bu yüzden stratejinin tek ihtiyacı gönderinin kendisidir ve tek bir metot yeterlidir. Tek soyut metodu olduğu için `@FunctionalInterface` olarak işaretlenebilir ve basit kurallar lambda ile de verilebilir.
+>
+> - **A** yanlış: Teslimat tipini stratejiye parametre olarak vermek, her alt sınıfın içinde yeniden `switch` yapılmasına yol açar. Kaçmaya çalışılan karmaşıklık sınıflara dağılarak geri döner.
+> - **B** yanlış: Davranışı olmayan bir enum sadece etiketlerden oluşur ve ücret hesaplamaz. Diyagramdaki sınıflar da bir enum'u uygulayamaz *(implements)*.
+> - **D** yanlış: Bir sonraki tipe nesnenin kendisinin karar vermesi **State** kalıbının sorumluluğudur. Bir ücret stratejisinin başka bir teslimat tipini bilmesi gerekmez.
+
 ## Soru 13
+<!-- lock -->
 
 Bir e-ticaret sitesinde müşteri seviyesine *(BRONZE, SILVER, GOLD)* göre indirim uygulanmaktadır. İndirim kuralları **DiscountPolicy** arayüzünü uygulayan sınıflarda tutulmakta ve aşağıdaki **DiscountCalculator** sınıfı tarafından kullanılmaktadır.
 
@@ -521,7 +613,15 @@ Sizce bu ifadelerden hangisi/hangileri doğrudur?
 - C) I ve IV
 - D) Yalnız II
 
+> Açıklama: Bu tasarım Strategy kalıbının `EnumMap` ve lambda ile birleştiği yaygın bir Java uygulamasıdır.
+>
+> - **I** doğru: `DiscountPolicy` tek soyut metodu olan bir functional interface'tir. `order -> 0.0` lambda'sı yeni bir sınıf yazmadan bir politika üretir.
+> - **II** doğru: `EnumMap`, anahtar olarak yalnızca yapıcıda verilen enum türünün sabitlerini kabul eder. İçeride sabitlerin sıra numarasıyla *(ordinal)* indekslenen bir dizi kullandığı için çok hızlı ve bellek dostudur.
+> - **III** doğru: `Map.put` aynı anahtar için önceki değerin yerine yenisini koyar. `GOLD` için artık lambda çalışır ve `Math.round(0.0 * 100) / 100.0` sonucu `0.0` olur.
+> - **IV** yanlış: Tasarımın kazancı tam da budur: `calculate` metodunda `switch` yoktur. Yeni seviye için enum'a sabit eklemek ve `register` ile politikasını vermek yeterlidir. Kayıt yapılmazsa metot anlamlı bir hata mesajı ile `IllegalArgumentException` fırlatır.
+
 ## Soru 14
+<!-- lock -->
 
 Bir e-ticaret platformunda siparişler **NEW -> PAID -> SHIPPED -> DELIVERED** şeklinde ilerlemekte, belirli aşamalarda ise **CANCELLED** durumuna geçebilmektedir. Mevcut **Order** sınıfında **pay()**, **ship()**, **deliver()** ve **cancel()** metotlarının her biri `switch (status)` bloğu ile başlamakta ve aynı durum kontrolleri tüm metotlarda tekrar etmektedir. Ayrıca *"ödenmiş sipariş iptal edilirse iade başlatılır"*, *"kargodaki sipariş iptal edilemez"* gibi kurallar bu bloklara dağılmış durumdadır. Amaç her durumun kendi davranışını bilmesi ve bir sonraki geçişe **durumun kendisinin** karar vermesidir.
 
@@ -532,7 +632,14 @@ Sizce bu senaryo için en uygun tasarım kalıbı hangisidir?
 - C) **Command** - Çünkü her sipariş işlemi geri alınabilir *(undo)* bir komut olarak saklanmalıdır.
 - D) **Adapter** - Çünkü sipariş durumları dış bir sistemin formatına dönüştürülmelidir.
 
+> Açıklama: Belirtiler State kalıbını tarif ediyor: Aynı `switch (status)` blokları birçok metotta tekrar ediyor, kurallar duruma göre dağılmış ve en önemlisi **bir sonraki duruma geçişe durumun kendisi karar vermeli**. State kalıbında her durum ayrı bir sınıftır, yalnızca kendisi için geçerli işlemleri tanımlar ve geçişi kendisi başlatır. `Order` ise işi aktif durum nesnesine devreder.
+>
+> - **A** yanlış: Strategy'nin sınıf diyagramı benzerdir ama niyet farklıdır: Stratejiyi **istemci** seçer ve stratejiler birbirini tanımaz. Burada ise durumlar birbirini bilir ve geçişleri kendileri yönetir.
+> - **C** yanlış: Senaryoda geri alma veya işlem geçmişi ihtiyacı yoktur. Command, bir isteği nesne olarak saklama ihtiyacına çözümdür.
+> - **D** yanlış: Senaryoda uyumsuz bir dış arayüz yoktur. Adapter iki uyumsuz arayüzü birbirine bağlamak içindir.
+
 ## Soru 15
+<!-- lock -->
 
 Bir destek talebi *(ticket)* sisteminde taleplerin yaşam döngüsü **OPEN -> ASSIGNED -> RESOLVED -> CLOSED** şeklindedir ve bazı aşamalarda talep **CANCELLED** durumuna geçebilmektedir. Her durum ayrı bir sınıf olarak aşağıdaki gibi modellenmiştir *(kodun sadece ilgili kısımları verilmiştir)*.
 
@@ -595,7 +702,14 @@ System.out.println(ticket.getStatus());
   RESOLVED
   ```
 
+> Açıklama: Akışı adım adım izleyelim: `assign()` talebi `OPEN`'dan `ASSIGNED`'a, `resolve()` ise `RESOLVED`'a taşır. `cancel()` çağrısı aktif durum olan `ResolvedState`'e devredilir. `ResolvedState`, `cancel` metodunu **kendisi ezdiği** *(override)* için arayüzdeki varsayılan *(default)* metot çalışmaz; kendi mesajıyla bir `IllegalStateException` fırlatır. Exception yakalanıp mesajı yazdırılır. Geçiş gerçekleşmediği için durum `RESOLVED` olarak kalır.
+>
+> - **A** yanlış: Bu mesaj ve durum, `cancel()` çağrısı `ASSIGNED` durumundayken yapılsaydı oluşurdu.
+> - **B** yanlış: Soruda `transitionTo` metodunun erişim belirleyicisi hakkında bir bilgi yoktur. Ayrıca durum sınıfları `Ticket` ile aynı pakette olsaydı package-private bir metodu da çağırabilirlerdi.
+> - **D** yanlış: Bu mesaj, arayüzdeki varsayılan `cancel` metodu çalışsaydı oluşurdu. Bir sınıfın kendi metodu her zaman arayüzün varsayılan metoduna göre önceliklidir.
+
 ## Soru 16
+<!-- lock -->
 
 Bir bankanın havale/EFT modülünde transfer talebi sırasıyla şu kontrollerden geçmektedir; *IBAN formatı -> alıcının kara listede olup olmadığı -> bakiye -> günlük limit -> 50.000 birim üzeri işlemlerde açıklama zorunluluğu*. İlk sürümde bu kontroller dokuz seviye iç içe **if** bloğundan oluşan *"arrow code"* biçiminde yazılmıştır. Kontrollerden herhangi biri başarısız olduğunda akış kesilmeli, başarılıysa talep bir sonraki kontrole devredilmelidir. Bu nedenle kod tekrardan gözden geçirilmiş ve **Chain of Responsibility** kalıbı tercih edilerek ve aşağıdaki soyut sınıf *(abstract class)* yazılmıştır.
 
@@ -630,7 +744,14 @@ Sizce boş bırakılan satıra *(...)* aşağıdaki ifadelerden hangisi gelmelid
 - C) `next = null; return check(request);`
 - D) `return next.check(request);`
 
+> Açıklama: Chain of Responsibility'de her halka kendi kontrolünü yapar: Reddederse zincir burada biter, başarılı olursa talep **bir sonraki halkaya devredilir**. Devretmenin doğru yolu, sonraki halkanın `check` metodunu çağırmaktır; çünkü yalnızca `check` hem kontrolü yapar hem de zinciri devam ettirir. Kodda son halka da zaten ele alınmıştır *(`next == null` ise onay)*.
+>
+> - **A** yanlış: `verify` yalnızca o halkanın kendi kuralını çalıştırır ve `Optional<String>` döner; dönüş türü `TransferResult` olmadığı için derlenmez. Derlenseydi bile zincir ikinci halkada dururdu.
+> - **B** yanlış: Sonraki halkalar hiç çalışmadan talep onaylanır. Örneğin bakiyesi yetersiz bir havale onaylanmış olur.
+> - **C** yanlış: Zincir bağlantısı kalıcı olarak koparılır ve aynı halka için `check` yeniden çağrılır. Kontrol ikinci kez yapılır, sonraki halkalar ise yine çalışmaz.
+
 ## Soru 17
+<!-- lock -->
 
 Döviz kuru getiren bir servise önbellekleme *(cache)*, loglama ve geçici hatalarda yeniden deneme *(retry)* yetenekleri **Decorator** kalıbı ile eklenmiştir. Tüm sınıflar **ExchangeRateProvider** arayüzünü uygulamaktadır. Davranışlar şöyledir;
 
@@ -663,7 +784,19 @@ Sizce bu kodun çalışma zamanı çıktısı ne olur?
 - C) `3 / 2`
 - D) `1 / 4`
 
+> Açıklama: Sarmalama sırası dıştan içe şöyledir: **Logging → Caching → Retrying → Remote**.
+>
+> - **Birinci çağrı:** Logging istek satırını yazar *(1)*. Cache boş olduğu için Retrying'e gidilir. Uzak servis ilk iki denemede zaman aşımı verir, üçüncüde kuru döner: **3** uzak çağrı. Retrying başarılı sonuç döndüğü için cache sonucu saklar. Logging sonuç satırını yazar *(2)*.
+> - **İkinci çağrı:** Logging istek satırını yazar *(3)*. `USD/TRY` cache'te olduğu için içerideki hiçbir katmana gidilmez. Logging sonuç satırını yazar *(4)*.
+>
+> Sonuç: `3 / 4`. Retrying'in Caching'in **içinde** olması, yeniden denemelerin dışarıdan tek bir çağrı gibi görünmesini sağlar.
+>
+> - **B** yanlış: İkinci çağrıda uzak servise tekrar gidildiğini varsayar; cache bunu engeller.
+> - **C** yanlış: Logging her çağrıda **iki** satır yazar *(istek + sonuç)*.
+> - **D** yanlış: Retry'ı yok sayar. İlk iki deneme başarısız olduğu için uzak servise üç kez gidilir.
+
 ## Soru 18
+<!-- lock -->
 
 Bir e-ticaret uygulaması iki farklı sanal POS sağlayıcısı *(provider)* ile çalışmaktadır. Sağlayıcıların kütüphaneleri bize ait değildir ve değiştirilemez.
 
@@ -743,7 +876,14 @@ public interface PaymentGateway {
 }
 ```
 
+> Açıklama: **Adapter** kalıbı, değiştiremediğimiz bir sınıfın arayüzünü, istemcinin beklediği arayüze dönüştürür. **B** seçeneğindeki `PayFastAdapter`, `PaymentGateway`'i uygular ve `PayFastClient`'ı **kompozisyon** ile içinde tutar *(object adapter)*. Kuruş dönüşümü ve sayısal kodun yorumlanması gibi sağlayıcıya özgü tüm detaylar burada kalır; `CheckoutService` bunların hiçbirini bilmez. `longValueExact()` ise ikiden fazla ondalık basamak gibi kayıplı bir dönüşümde sessizce yuvarlamak yerine exception fırlatarak parasal hatanın gizlenmesini önler.
+>
+> - **A** yanlış: Hedef arayüz uygulanmadığı için `CheckoutService` doğrudan sağlayıcının API'sine bağımlı kalır. Kalıbın amacı ortadan kalkar.
+> - **C** yanlış: Tüm sağlayıcı detayları iş akışına taşınır. Her yeni sağlayıcı yeni bir `if` dalı ve `CheckoutService`'in değişmesi demektir.
+> - **D** yanlış: Kendi arayüzümüzü bir sağlayıcıya göre biçimlendirmek bağımlılığın yönünü tersine çevirir. `LegacyBankPosAdapter` artık bu arayüze uyamaz.
+
 ## Soru 19
+<!-- lock -->
 
 Sıra tabanlı bir strateji oyununda hamlelerin geri alınması *(undo)* ve yinelenmesi *(redo)* için **Command** tasarım kalıbı kullanılmıştır. **CommandHistory** sınıfı aşağıdaki gibi tasarlanmıştır.
 
@@ -797,7 +937,21 @@ Yukarıdaki kod çalıştırıldığında *Okçu* biriminin son konumu ve **resu
 - C) Konum `(4, 2)`, result `true`
 - D) Konum `(4, 0)`, result `false`
 
+> Açıklama: İki yığının durumunu adım adım izleyelim:
+>
+> 1. `(1, 0)` hamlesi: Konum `(1, 0)`. Undo yığınında 1 komut var.
+> 2. `(0, 2)` hamlesi: Konum `(1, 2)`. Undo yığınında 2 komut var.
+> 3. `undo()`: Son hamle geri alınır, konum `(1, 0)` olur. Komut redo yığınına geçer.
+> 4. `(3, 0)` hamlesi: Konum `(4, 0)`. `execute` metodu **redo yığınını temizler**.
+> 5. `redo()`: Redo yığını boş olduğu için hiçbir şey yapılmaz ve metot `false` döner.
+>
+> Yeni bir komut çalıştırıldığında redo geçmişinin silinmesi bilinçli bir tasarımdır: Geri alınan hamle, artık değişmiş olan bir tahtaya göre kaydedilmiştir ve yeniden uygulanması tutarsız bir duruma yol açabilir. Metin editörleri de aynı şekilde davranır.
+>
+> - **A** ve **B** yanlış: Üçüncü hamlenin hiç çalışmadığını varsayar.
+> - **C** yanlış: Redo yığınının yeni komut ile temizlendiğini gözden kaçırır.
+
 ## Soru 20
+<!-- lock -->
 
 Kod incelemelerinde *(code review)* karşılaşılan belirtilerden hangi tasarım kalıbına bakılması gerektiğini bilmek, doğru refactoring kararını vermeyi kolaylaştırır. Aşağıdaki tabloda kodda görülen belirtiler ve ilgili tasarım kalıpları yer almaktadır.
 
@@ -814,6 +968,15 @@ Sizce doğru eşleştirme hangisidir?
 - B) 1-d, 2-b, 3-c, 4-a
 - C) 1-d, 2-c, 3-b, 4-a
 - D) 1-c, 2-d, 3-a, 4-b
+
+> Açıklama: Belirtilerden kalıba giden yol:
+>
+> - **1 → d (State):** Bir durum alanına göre dallanan ve birçok metotta tekrar eden `switch` blokları, her durumun ayrı bir sınıf olması gerektiğini gösterir.
+> - **2 → c (Decorator):** `cache`, `log`, `retry` gibi asıl işten bağımsız yetenekler ve bunları açıp kapatan `boolean` parametreler, aynı arayüzü uygulayan ve birbirini sarmalayan sınıflarla çözülür. Hangi yeteneklerin kullanılacağına nesneler oluşturulurken karar verilir.
+> - **3 → b (Command):** Geri alma, yineleme, kuyruğa alma ve tekrar oynatma için işlemin bir **nesne** olarak saklanması gerekir.
+> - **4 → a (Chain of Responsibility):** Sırayla çalışan ve herhangi biri akışı kesebilen kontroller, iç içe `if` blokları *(arrow code)* yerine birbirine bağlanan halkalarla ifade edilir.
+>
+> Diğer seçenekler bu eşleşmelerin en az ikisini karıştırır *(örneğin **B**, Decorator ile Command'ın yerini değiştirir)*.
 
 ---
 
