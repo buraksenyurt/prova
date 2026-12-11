@@ -16,23 +16,23 @@ Bu dosyalar bulgu, karmaşıklık ve tekrar açısından **analiz edilmeye devam
 
 ## Son analiz raporu
 
-> SonarQube 26.8 · 2 Aralık 2026 · commit `b0536a7` (v0.10.0)
+> SonarQube 26.8 · 11 Aralık 2026 · commit `3a46489` (v0.12.0)
 
 | Ölçüt | Sonuç |
 |---|---|
-| **Quality Gate** | ✅ **Passed** (Clean as You Code uyumlu; yeni kod kapsamı %82,5) |
+| **Quality Gate** | ✅ **Passed** (Clean as You Code uyumlu; yeni kod kapsamı %83,0, yeni kodda tekrar %0,6, yeni bulgu 0) |
 | Güvenilirlik (Reliability) | **A**, 0 bug |
 | Güvenlik (Security) | **A**, 0 zafiyet |
 | Güvenlik incelemesi (Hotspots) | **A**, 0 hotspot |
 | Bakım kolaylığı (Maintainability) | **A**, 7 code smell, 90 dk teknik borç (%0,0 borç oranı) |
 | Clippy uyarısı | 0 |
-| Test kapsamı (coverage) | %82,3 (70 birim testi; tarayıcıya bağlı dosyalar hariç, bkz. yukarısı) |
+| Test kapsamı (coverage) | %82,6 (72 birim testi + 1 entegrasyon testi; tarayıcıya bağlı dosyalar hariç, bkz. yukarısı). Arayüz ayrıca 62 Playwright uçtan uca testiyle doğrulanır (README'de "Uçtan uca testler"); bunlar kapsam oranına katılmaz. |
 | Kod tekrarı (duplication) | %2,0 |
-| Kod satırı (ncloc) | 8.415 (34 dosya, 348 fonksiyon) |
+| Kod satırı (ncloc) | 8.580 (36 dosya, 355 fonksiyon) |
 
 ![SonarQube proje özeti: Quality Gate Passed, güvenlik/güvenilirlik/bakım A](sonarqube/sonarqube-overview.png)
 
-**Dil dağılımı:** Rust 6.641 · CSS 1.676 · JavaScript 81 · HTML 17 satır
+**Dil dağılımı:** Rust 6.776 · CSS 1.706 · JavaScript 81 · HTML 17 satır
 
 **Kapsam dağılımı:**
 
@@ -41,10 +41,11 @@ Bu dosyalar bulgu, karmaşıklık ve tekrar açısından **analiz edilmeye devam
 | `src/convert.rs` (Markdown → JSON) | %97,1 |
 | `src/markdown.rs` | %96,9 |
 | `src/catalog_view.rs` | %96,6 |
-| `src/grading/` | %90,7 |
-| `src/domain/` (`review.rs`: %99,6) | %92,3 |
+| `src/grading/` | %100 |
+| `src/domain/` (`review.rs`: %99,6) | %92,7 |
 | `src/dto/` | %88,7 |
 | `src/source/` (`browser.rs` hariç) | %86,1 |
+| `src/build_info.rs` (sürüm ve commit) | %88,9 |
 | `src/i18n.rs` (çeviri tabloları) | %16,9 |
 | `src/bin/md2quiz.rs` (komut satırı aracı) | %0 |
 
@@ -60,6 +61,7 @@ Bu dosyalar bulgu, karmaşıklık ve tekrar açısından **analiz edilmeye devam
 
 | Tarih | Commit | Değişiklik | Quality Gate | Bulgu | Teknik borç | Kapsam |
 |---|---|---|---|---|---|---|
+| 11 Aralık 2026 | `3a46489` | Seçili şık rengi temadan bağımsız (`--select`); puanlama entegrasyon testi; uçtan uca test kancaları (`data-*`); sayfa altında sürüm ve commit (`build_info.rs` + 2 test). Yeni bulgu yok, yeni kod kapsamı %83,0 | ✅ | 7 | 90 dk | %82,6 |
 | 2 Aralık 2026 | `b0536a7` | Tekrar destesi eklendi (`domain/review.rs` + 10 test); yeni kod kapsamı %82,5 | ✅ | 7 | 90 dk | %82,3 |
 | 2 Aralık 2026 | `de2879f` | `runner.rs` parçalara ayrıldı (bilişsel karmaşıklık 75 → bulgu kapandı); tarayıcıya bağlı dosyalar kapsam ölçümünden çıkarıldı | ✅ | 7 | 90 dk | %82,3 |
 | 2 Aralık 2026 | `f1bfdc8` | İlk analiz | ✅ | 8 | 96 dk | %48,1* |
