@@ -4,7 +4,8 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 
 use crate::components::{
-    header::AppHeader, home::Home, intro::Intro, results::Results, runner::Runner,
+    footer::AppFooter, header::AppHeader, home::Home, intro::Intro, results::Results,
+    runner::Runner,
 };
 use crate::convert::Warning;
 use crate::domain::{Attempt, AttemptOptions, HistoryEntry, Quiz, ReviewUpdate, summarize};
@@ -307,6 +308,7 @@ pub fn App() -> impl IntoView {
                 Screen::Results => view! { <Results /> }.into_any(),
             }}
         </main>
+        <AppFooter />
     }
 }
 

@@ -31,6 +31,7 @@ cargo test
 | `practice.spec.ts` | Antrenman modunda her sınavın her sorusu bir kez doğru, bir kez yanlış cevaplanır: doğru/yanlış işareti, doğru şıkkın gösterilmesi, açıklama ve sonuç. |
 | `exam.spec.ts` | Sınav simülasyonunda (sorular ve şıklar karışık) hepsi doğru, hepsi yanlış ve karışık cevaplarla sonuç ekranındaki sayılar ve soru bazında sonuçlar; sınav bitmeden hiçbir sonuç gösterilmez; yarım kalan sınav sayfa yenilenince devam eder. |
 | `theme.spec.ts` | Her ders temasında, açık ve koyu modda seçili şık doğru (yeşil) ya da yanlış (kırmızı) cevaba benzemez. |
+| `version.spec.ts` | Sayfanın altındaki sürüm `Cargo.toml` ile, CI'da commit kimliği de derlenen commit ile aynıdır. |
 
 Testler şıkları ekrandaki yazıya göre değil `data-choice-id`, `data-question-id`, `data-outcome` ve `data-testid` öznitelikleriyle bulur; arayüz dili değişse de çalışır.
 
@@ -68,6 +69,7 @@ Açık bir `trunk serve` üzerinde çalıştırmak için: `PROVA_URL=http://127.
 - **Kod renklendirme ve formüller:** kod blokları highlight.js, `$...$` / `$$...$$` formüller KaTeX ile gösterilir. Kütüphaneler repoda (`assets/vendor`) durur ve yalnızca içerikte kod ya da formül varsa yüklenir; CDN'e bağımlılık yoktur.
 - **Klavye:** `A–H` / `1–9` şık seçer, `←` / `→` gezinir, `F` işaretler.
 - TR/EN arayüz, açık/koyu tema, mobil uyumlu yerleşim.
+- **Sürüm bilgisi:** sayfanın altında çalışan sürüm (`Cargo.toml`) ve GitHub Actions ile derlenen sürümlerde commit kimliği gösterilir; sürüm release notlarına, commit kimliği GitHub'daki commit'e bağlanır. Commit kimliği derleme sırasında `PROVA_COMMIT` ortam değişkeninden alınır, yerel derlemelerde görünmez.
 
 ## Test dosyası formatı (`schema_version: 1`)
 
@@ -217,6 +219,7 @@ src/
 ├── source/       QuizSource trait'i: dosya, URL, katalog, gömülü/saklanan metin
 ├── grading/      Grader trait'i: LocalGrader (cevap anahtarıyla, tarayıcıda)
 ├── markdown.rs   Güvenli Markdown render, görsel yolları, olumsuz kök vurgusu
+├── build_info.rs Sürüm ve derlenen commit (sayfa altında gösterilir)
 exams/            Uygulamayla gelen sınavlar ve catalog.json
 e2e/              Playwright uçtan uca testleri (cevap anahtarı md2quiz ile üretilir)
 assets/
@@ -226,7 +229,7 @@ assets/
 ├── storage.rs    localStorage: devam eden deneme, son test, geçmiş, ana ekran seçimi
 ├── i18n.rs       TR/EN, eksik çeviri derleme hatası verir
 ├── app.rs        Uygulama durumu ve ekranlar arası akış
-└── components/   home, intro, runner, results, question, header
+└── components/   home, intro, runner, results, question, header, footer
 ```
 
 ### Servise geçişe hazırlık

@@ -477,6 +477,8 @@ impl Lang {
 
 pub struct Texts {
     pub tagline: &'static str,
+    pub release_notes: &'static str,
+    pub build_commit: &'static str,
     pub language: &'static str,
     pub theme_dark: &'static str,
     pub theme_light: &'static str,
@@ -580,6 +582,8 @@ pub struct Texts {
 
 const TR: Texts = Texts {
     tagline: "Sınavdan önce prova",
+    release_notes: "Bu sürümün notları",
+    build_commit: "Bu sürümün derlendiği commit",
     language: "Dil",
     theme_dark: "Koyu temaya geç",
     theme_light: "Açık temaya geç",
@@ -679,6 +683,8 @@ const TR: Texts = Texts {
 
 const EN: Texts = Texts {
     tagline: "Rehearse before the exam",
+    release_notes: "Release notes for this version",
+    build_commit: "Commit this build was made from",
     language: "Language",
     theme_dark: "Switch to dark theme",
     theme_light: "Switch to light theme",

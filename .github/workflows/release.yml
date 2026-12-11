@@ -30,6 +30,8 @@ jobs:
         run: cargo test
       - name: Release build
         # Relative URLs: the package can be served from any folder or subdirectory.
+        env:
+          PROVA_COMMIT: ${{ github.sha }}
         run: trunk build --release --public-url "./"
       - name: Package
         run: |
