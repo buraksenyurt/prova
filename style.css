@@ -9,6 +9,11 @@
     --accent: #5b5bd6;
     --accent-strong: #4646c0;
     --accent-soft: #ececfd;
+    /* Selection is answer state, not branding: it stays the same in every
+       course theme so it never looks like a correct (green) or wrong (red) verdict. */
+    --select: #5b5bd6;
+    --select-strong: #4646c0;
+    --select-soft: #ececfd;
     --ok: #18794e;
     --ok-soft: #e6f6ee;
     --bad: #c4314b;
@@ -34,6 +39,9 @@
     --accent: #8b8cf6;
     --accent-strong: #a5a6ff;
     --accent-soft: #272a4a;
+    --select: #8b8cf6;
+    --select-strong: #a5a6ff;
+    --select-soft: #272a4a;
     --ok: #4cc38a;
     --ok-soft: #15291f;
     --bad: #f2667f;
@@ -1290,7 +1298,7 @@ mark.neg {
 }
 
 .choice-main:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    border-color: color-mix(in srgb, var(--select) 55%, var(--border));
     background: var(--surface-2);
 }
 
@@ -1322,13 +1330,13 @@ mark.neg {
 }
 
 .choice.selected .choice-main {
-    border-color: var(--accent);
-    background: var(--accent-soft);
+    border-color: var(--select);
+    background: var(--select-soft);
 }
 
 .choice.selected .letter {
-    background: var(--accent);
-    border-color: var(--accent);
+    background: var(--select);
+    border-color: var(--select);
     color: #fff;
 }
 
@@ -1498,9 +1506,9 @@ mark.neg {
 }
 
 .qmap-item.answered {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-    color: var(--accent-strong);
+    background: var(--select-soft);
+    border-color: var(--select);
+    color: var(--select-strong);
 }
 
 .qmap-item.correct {
@@ -1551,7 +1559,7 @@ mark.neg {
 }
 
 .dot.answered {
-    background: var(--accent);
+    background: var(--select);
 }
 
 .dot.flagged {
