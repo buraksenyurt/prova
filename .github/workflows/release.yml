@@ -11,11 +11,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Tag ile Cargo.toml sürümü aynı mı?
+      - name: Tag matches Cargo.toml version?
         run: |
           crate_version=$(grep -m1 '^version' Cargo.toml | cut -d '"' -f2)
           if [ "v$crate_version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME, Cargo.toml sürümü v$crate_version ile eşleşmiyor."
+            echo "::error::Tag $GITHUB_REF_NAME does not match Cargo.toml version v$crate_version."
             exit 1
           fi
       - name: Rust + wasm32 target
@@ -26,16 +26,16 @@ jobs:
         run: |
           curl -sSL https://github.com/trunk-rs/trunk/releases/download/v0.22.0/trunk-x86_64-unknown-linux-gnu.tar.gz \
             | tar -xz -C /usr/local/bin
-      - name: Testler
+      - name: Tests
         run: cargo test
       - name: Release build
-        # Göreli adresler: paket herhangi bir klasörden ya da alt dizinden sunulabilir.
+        # Relative URLs: the package can be served from any folder or subdirectory.
         run: trunk build --release --public-url "./"
-      - name: Paketle
+      - name: Package
         run: |
           cd dist
           zip -r "../prova-${GITHUB_REF_NAME}.zip" .
-      - name: Release oluştur
+      - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

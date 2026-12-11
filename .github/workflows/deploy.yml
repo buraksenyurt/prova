@@ -41,13 +41,13 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: e2e/package-lock.json
-      - name: Uçtan uca testler
+      - name: e2e tests
         working-directory: e2e
         run: |
           npm ci
           npx playwright install --with-deps chromium
           npm test
-      - name: Playwright raporu
+      - name: Playwright report
         if: failure()
         uses: actions/upload-artifact@v6
         with:
