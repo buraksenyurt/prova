@@ -43,7 +43,7 @@ pub fn Runner() -> impl IntoView {
         <section class="runner">
             <RunBar actions now title=session.quiz.title.clone() />
             <div class="run-layout">
-                <article class="card question-card">
+                <article class="card question-card" data-testid="question">
                     <QuestionCard actions session=session.clone() />
                     <Show when=move || app.grade_failed.get()>
                         <div class="alert error">{move || i18n.t().grading_failed}</div>
@@ -297,7 +297,11 @@ fn RunBar(actions: Actions, now: RwSignal<f64>, title: String) -> impl IntoView 
                     "▦"
                     <span class="btn-label">{move || i18n.t().question_map}</span>
                 </button>
-                <button class="btn small primary" on:click=move |_| actions.request_finish()>
+                <button
+                    class="btn small primary"
+                    data-testid="finish"
+                    on:click=move |_| actions.request_finish()
+                >
                     {move || i18n.t().finish}
                 </button>
             </div>
@@ -386,7 +390,11 @@ fn question_nav(actions: Actions, place: Place, i18n: I18n) -> impl IntoView + u
             }
         };
         view! {
-            <button class="btn primary" on:click=move |_| actions.request_finish()>
+            <button
+                class="btn primary"
+                data-testid="see-results"
+                on:click=move |_| actions.request_finish()
+            >
                 {label}
             </button>
         }
@@ -396,6 +404,7 @@ fn question_nav(actions: Actions, place: Place, i18n: I18n) -> impl IntoView + u
             <button
                 class="btn"
                 class:primary=mode == Mode::Exam || place.answered
+                data-testid="next"
                 on:click=move |_| actions.next()
             >
                 {move || i18n.t().next}
@@ -526,6 +535,7 @@ fn FinishDialog(actions: Actions) -> impl IntoView {
                         </button>
                         <button
                             class="btn primary"
+                            data-testid="confirm-finish"
                             on:click=move |_| {
                                 confirm.set(false);
                                 app.finish();

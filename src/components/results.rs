@@ -161,7 +161,14 @@ pub fn Results() -> impl IntoView {
                         let pct = s.score_percent();
                         let perfect = s.total > 0 && s.correct == s.total;
                         view! {
-                            <div class="card score-card">
+                            <div
+                                class="card score-card"
+                                data-testid="score"
+                                data-correct=s.correct
+                                data-wrong=s.wrong
+                                data-empty=s.empty
+                                data-total=s.total
+                            >
                                 <div
                                     class="score-ring"
                                     style=format!("--p: {pct:.1}")

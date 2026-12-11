@@ -1,0 +1,17 @@
+{
+  "name": "prova-e2e",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end tests for Prova (Playwright).",
+  "scripts": {
+    "fixtures": "node scripts/fixtures.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "node scripts/fixtures.mjs && playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "22.20.6",
+    "typescript": "6.0.3"
+  }
+}

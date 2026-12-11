@@ -21,6 +21,30 @@ Testler (tarayıcı gerekmez):
 cargo test
 ```
 
+### Uçtan uca testler
+
+[`e2e/`](e2e) klasöründeki [Playwright](https://playwright.dev) testleri derlenmiş uygulamayı gerçek bir tarayıcıda çalıştırır. Cevap anahtarı elle yazılmaz: `npm test` önce katalogdaki her sınavı `md2quiz` ile JSON'a çevirir, testler doğru şıkları buradan okur. Yeni bir sınav kataloğa eklendiğinde kendiliğinden teste girer.
+
+| Dosya | Kontrol ettiği |
+|---|---|
+| `catalog.spec.ts` | Her sınav `?exam=<id>` linkiyle uyarısız açılır, soru sayısı katalogla aynıdır. |
+| `practice.spec.ts` | Antrenman modunda her sınavın her sorusu bir kez doğru, bir kez yanlış cevaplanır: doğru/yanlış işareti, doğru şıkkın gösterilmesi, açıklama ve sonuç. |
+| `exam.spec.ts` | Sınav simülasyonunda (sorular ve şıklar karışık) hepsi doğru, hepsi yanlış ve karışık cevaplarla sonuç ekranındaki sayılar ve soru bazında sonuçlar; sınav bitmeden hiçbir sonuç gösterilmez; yarım kalan sınav sayfa yenilenince devam eder. |
+| `theme.spec.ts` | Her ders temasında, açık ve koyu modda seçili şık doğru (yeşil) ya da yanlış (kırmızı) cevaba benzemez. |
+
+Testler şıkları ekrandaki yazıya göre değil `data-choice-id`, `data-question-id`, `data-outcome` ve `data-testid` öznitelikleriyle bulur; arayüz dili değişse de çalışır.
+
+```bash
+trunk build --release --public-url /prova/
+cd e2e
+npm ci
+npx playwright install chromium
+npm test                      # dist/ klasörünü /prova/ altında sunar
+npx playwright show-report    # son çalıştırmanın raporu
+```
+
+Açık bir `trunk serve` üzerinde çalıştırmak için: `PROVA_URL=http://127.0.0.1:8080/ npm test` (PowerShell: `$env:PROVA_URL="http://127.0.0.1:8080/"; npm test`). Windows'ta `cargo` için VS 2022 Developer ortamı gerekir (bkz. [CLAUDE.md](CLAUDE.md)).
+
 ## Özellikler
 
 - **Ders sınavları:** "Yapay Zeka Destekli Yazılım Geliştirme" dersinin sınavları uygulamayla birlikte gelir ve ana sayfadan tek tıkla açılır:
@@ -194,6 +218,7 @@ src/
 ├── grading/      Grader trait'i: LocalGrader (cevap anahtarıyla, tarayıcıda)
 ├── markdown.rs   Güvenli Markdown render, görsel yolları, olumsuz kök vurgusu
 exams/            Uygulamayla gelen sınavlar ve catalog.json
+e2e/              Playwright uçtan uca testleri (cevap anahtarı md2quiz ile üretilir)
 assets/
 ├── enhance.js    highlight.js ve KaTeX'i ihtiyaç anında yükleyip uygular
 └── vendor/       highlight.js 11.11.1 ve KaTeX 0.16.25 (lisanslarıyla)
@@ -222,7 +247,7 @@ assets/
 
 ## Yayınlama
 
-`main` dalına yapılan her push'ta GitHub Actions testleri çalıştırır ve uygulamayı GitHub Pages'e yayınlar ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)). İlk seferde repo ayarlarından **Settings → Pages → Source: GitHub Actions** seçilmelidir.
+`main` dalına yapılan her push'ta GitHub Actions önce `cargo test`'i, ardından yayınlanacak `dist` klasörü üzerinde uçtan uca testleri çalıştırır; hepsi geçerse uygulamayı GitHub Pages'e yayınlar ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)). Pull request'lerde aynı testler çalışır ama yayın yapılmaz. Bir test kırılırsa Playwright raporu workflow'a artifact olarak eklenir. İlk seferde repo ayarlarından **Settings → Pages → Source: GitHub Actions** seçilmelidir.
 
 ### Sürüm çıkarma
 

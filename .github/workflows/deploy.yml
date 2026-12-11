@@ -2,6 +2,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -9,13 +10,16 @@ permissions:
   pages: write
   id-token: write
 
+# Pull requests only build and test; they never touch the live site.
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      PROVA_BASE_PATH: /${{ github.event.repository.name }}/
     steps:
       - uses: actions/checkout@v7
       - name: Rust + wasm32 target
@@ -29,12 +33,37 @@ jobs:
       - name: Testler
         run: cargo test
       - name: Release build
-        run: trunk build --release --public-url "/${{ github.event.repository.name }}/"
-      - uses: actions/upload-pages-artifact@v5
+        run: trunk build --release --public-url "$PROVA_BASE_PATH"
+
+      # End-to-end tests run against exactly the dist/ that gets deployed.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - name: Uçtan uca testler
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test
+      - name: Playwright raporu
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 14
+
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

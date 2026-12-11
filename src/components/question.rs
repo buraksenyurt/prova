@@ -83,8 +83,9 @@ pub fn choices(quiz: &Quiz, slot: &Slot, mode: ChoiceMode, i18n: I18n) -> impl I
             let on_strike = mode.on_strike;
             let locked = mode.locked;
             let text = md("choice-text", &question.choices[ci].text, opts(quiz, false));
+            let choice_id = question.choices[ci].id.0.clone();
             view! {
-                <li class=class>
+                <li class=class data-choice-id=choice_id>
                     <button
                         class="choice-main"
                         disabled=locked || on_pick.is_none()
@@ -126,7 +127,12 @@ pub fn choices(quiz: &Quiz, slot: &Slot, mode: ChoiceMode, i18n: I18n) -> impl I
             }
         })
         .collect_view();
-    view! { <ol class="choices">{items}</ol> }
+    let question_id = question.id.0.clone();
+    view! {
+        <ol class="choices" data-question-id=question_id>
+            {items}
+        </ol>
+    }
 }
 
 /// Verdict banner and explanation (practice mode and the review list).
@@ -144,8 +150,22 @@ pub fn feedback(quiz: &Quiz, slot: &Slot, i18n: I18n) -> Option<impl IntoView + 
         .as_deref()
         .map(|e| md("explanation-text", e, opts(quiz, false)));
 
+    // A stable hook for the end-to-end tests (the labels are translated).
+    let outcome = if ok {
+        "ok"
+    } else if empty {
+        "empty"
+    } else {
+        "bad"
+    };
+
     Some(view! {
-        <div class="feedback" class:ok=ok class:bad=!ok>
+        <div
+            class="feedback"
+            class:ok=ok
+            class:bad=!ok
+            data-outcome=outcome
+        >
             <div class="feedback-head">
                 <strong>
                     {move || {

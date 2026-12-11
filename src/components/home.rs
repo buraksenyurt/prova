@@ -64,6 +64,7 @@ pub fn Home() -> impl IntoView {
                                     </button>
                                     <button
                                         class="btn primary"
+                                        data-testid="resume"
                                         on:click=move |_| app.resume(s.clone(), a.clone())
                                     >
                                         {move || i18n.t().resume_button}

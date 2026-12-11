@@ -67,6 +67,10 @@ pub fn Intro() -> impl IntoView {
     };
 
     let mode_card = move |m: Mode| {
+        let testid = match m {
+            Mode::Practice => "mode-practice",
+            Mode::Exam => "mode-exam",
+        };
         let (title, desc, icon) = match m {
             Mode::Practice => (
                 (move || i18n.t().mode_practice).into_any(),
@@ -82,6 +86,7 @@ pub fn Intro() -> impl IntoView {
         view! {
             <button
                 class="mode-card"
+                data-testid=testid
                 class:active=move || mode.get() == m
                 role="radio"
                 aria-checked=move || (mode.get() == m).to_string()
@@ -95,7 +100,7 @@ pub fn Intro() -> impl IntoView {
     };
 
     view! {
-        <section class="intro">
+        <section class="intro" data-testid="intro" data-question-count=count>
             <button class="btn link back" on:click=move |_| app.go(Screen::Home)>
                 "← "
                 {move || i18n.t().change_quiz}
@@ -127,7 +132,7 @@ pub fn Intro() -> impl IntoView {
                     .then(|| {
                         let count = warnings.len();
                         view! {
-                            <details class="alert warn warnings">
+                            <details class="alert warn warnings" data-testid="warnings">
                                 <summary>{move || i18n.t().warnings_title} " (" {count} ")"</summary>
                                 <ul>
                                     {warnings
@@ -163,6 +168,7 @@ pub fn Intro() -> impl IntoView {
                 <label class="check">
                     <input
                         type="checkbox"
+                        data-testid="shuffle-questions"
                         prop:checked=move || shuffle_q.get()
                         on:change=move |ev| shuffle_q.set(event_target_checked(&ev))
                     />
@@ -171,6 +177,7 @@ pub fn Intro() -> impl IntoView {
                 <label class="check">
                     <input
                         type="checkbox"
+                        data-testid="shuffle-choices"
                         prop:checked=move || shuffle_c.get()
                         on:change=move |ev| shuffle_c.set(event_target_checked(&ev))
                     />
@@ -181,6 +188,7 @@ pub fn Intro() -> impl IntoView {
                         <span>{move || i18n.t().time_limit_input}</span>
                         <input
                             type="number"
+                            data-testid="time-limit"
                             min="0"
                             max="600"
                             prop:value=move || minutes.get().to_string()
@@ -196,7 +204,12 @@ pub fn Intro() -> impl IntoView {
             {(!can_grade)
                 .then(|| view! { <div class="alert warn">{move || i18n.t().no_key}</div> })}
 
-            <button class="btn primary big" on:click=start disabled=!can_grade>
+            <button
+                class="btn primary big"
+                data-testid="start"
+                on:click=start
+                disabled=!can_grade
+            >
                 {move || i18n.t().start}
                 " →"
             </button>
