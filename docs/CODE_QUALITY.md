@@ -126,6 +126,14 @@ PowerShell betik çalıştırma politikası engellerse: `powershell -ExecutionPo
 curl -s -u "$SONAR_TOKEN:" "http://localhost:9000/api/measures/component?component=prova&metricKeys=alert_status,bugs,vulnerabilities,code_smells,coverage,duplicated_lines_density,ncloc"
 ```
 
+Bu ölçümlerin hepsini (Quality Gate, ölçümler, dosya bazında kapsam, açık ve yeni bulgular, Clippy ve test sayıları) tek bir dosyada toplamak için [`scripts/sonar-collect.mjs`](../scripts/sonar-collect.mjs) kullanılır. `--wait` seçeneği, son taramanın sunucuda işlenmesini bekler:
+
+```bash
+node scripts/sonar-collect.mjs --wait   # → .scannerwork/prova-quality.json (SONAR_TOKEN gerekir)
+```
+
+Bu adımların tamamı, gerektiğinde bulguları düzelten bir döngüyle birlikte Claude Code'daki `/quality-report` skill'iyle otomatik yapılır (bkz. [CLAUDE.md](../CLAUDE.md)).
+
 Ekran görüntüleri [`scripts/sonar-screenshots.js`](../scripts/sonar-screenshots.js) ile alınır. Betik, makinede kurulu Edge'i görünmez modda açar ve token'ı her isteğe header olarak ekler; bu yüzden oturum açmayı zorunlu tutan sunucularda da çalışır:
 
 ```bash
